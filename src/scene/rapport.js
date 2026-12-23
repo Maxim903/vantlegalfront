@@ -1,89 +1,40 @@
 /**
  * Scène 6 : des points quittent la carte et forment un rapport à feuilleter.
- * Les pages portent des schémas sans aucun mot : le texte est dans la page HTML.
+ * Le contenu des pages est composé dans pages.js.
  */
 import * as THREE from 'three';
-import { CONTOURS } from './france.js';
 import { COULEURS as C, couleur } from './palette.js';
 import { pointsATerre } from './terrain.js';
+import { DOUBLES, PH, PW, couverture } from './pages.js';
 
 const L = 1.5, H = 2.05; // une page
-const PW = 480, PH = 656;
 
-/* ---------- Dessins des pages ---------- */
-function page(dessin, fond = C.papier, verso = false) {
+/** Une page : une toile que l'on peut réécrire quand le domaine ou la ville change. */
+function creerPage({ echelle, fond = C.papier, verso = false, dessin, folio }) {
   const toile = document.createElement('canvas');
-  toile.width = PW; toile.height = PH;
+  toile.width = PW * echelle; toile.height = PH * echelle;
   const g = toile.getContext('2d');
-  g.fillStyle = fond; g.fillRect(0, 0, PW, PH);
-  g.lineCap = 'round'; g.lineJoin = 'round';
-  dessin(g);
-  if (fond === C.papier) {
-    // Filet de bord et ombre de la reliure (à gauche pour un recto, à droite pour un verso).
-    g.strokeStyle = '#A3AEC2'; g.lineWidth = 3; g.strokeRect(1.5, 1.5, PW - 3, PH - 3);
-    const x0 = verso ? PW : 0, x1 = verso ? PW - 60 : 60;
-    const ombre = g.createLinearGradient(x0, 0, x1, 0);
-    ombre.addColorStop(0, 'rgba(20,32,58,.28)'); ombre.addColorStop(1, 'rgba(20,32,58,0)');
-    g.fillStyle = ombre; g.fillRect(Math.min(x0, x1), 0, 60, PH);
-  }
   const tex = new THREE.CanvasTexture(toile);
-  tex.anisotropy = 4;
-  return tex;
-}
-const trait = (g, pts, coul, ep) => { g.strokeStyle = coul; g.lineWidth = ep; g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); };
-const rect = (g, x, y, w, h, coul) => { g.fillStyle = coul; g.fillRect(x, y, w, h); };
-const rond = (g, x, y, r, coul) => { g.fillStyle = coul; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
-
-// Page de gauche : un titre et des lignes, figurés par des barres.
-const texteFigure = (graine) => (g) => {
-  rect(g, 50, 60, 230 + (graine * 37) % 110, 20, C.encre);
-  rect(g, 50, 94, 130 + (graine * 53) % 90, 20, C.encre);
-  for (let i = 0; i < 15; i++) {
-    if (i % 5 === 4) continue;
-    rect(g, 50, 170 + i * 28, i % 5 === 3 ? 190 + (graine * 31) % 90 : 350 + ((i * 17 + graine * 7) % 30), 7, '#BBC4D3');
-  }
-};
-const SCHEMAS = [
-  // 1. Ce que l'on cherche : barres classées
-  (g) => [340, 285, 240, 170, 130, 90, 60].forEach((w, i) => { rect(g, 60, 90 + i * 70, 340, 30, '#E6EAF0'); rect(g, 60, 90 + i * 70, w, 30, C.ardoise); }),
-  // 2. Ce qui monte : des courbes, une seule en bordeaux
-  (g) => {
-    for (let i = 0; i < 6; i++) trait(g, [[50, 110 + i * 88], [430, 110 + i * 88]], '#DDE2EA', 2);
-    [[0, 330], [1, 400], [2, 470]].forEach(([k, y]) => trait(g, Array.from({ length: 24 }, (_, i) => [50 + i * 16.5, y + 16 * Math.sin(i * 0.6 + k * 2)]), '#93A3BC', 5));
-    trait(g, Array.from({ length: 24 }, (_, i) => [50 + i * 16.5, 500 - 340 * (i / 23) ** 2.4 + 6 * Math.sin(i)]), C.bordeaux, 10);
-    rond(g, 430, 160, 13, C.bordeaux);
-  },
-  // 3. Qui est visible : une mosaïque de sites par famille
-  (g) => {
-    const f = [C.encre, C.ardoise, C.laiton];
-    for (let j = 0; j < 8; j++) for (let i = 0; i < 6; i++) rect(g, 58 + i * 62, 80 + j * 62, 52, 52, j * 6 + i < 9 ? f[0] : j * 6 + i < 28 ? f[1] : f[2]);
-  },
-  // 4. Ce que répond l'IA : une réponse et ses sources
-  (g) => {
-    const s = [[90, 470], [190, 540], [300, 540], [395, 470]];
-    s.forEach(([x, y]) => trait(g, [[240, 240], [x, y]], C.bordeaux, 4));
-    rect(g, 80, 90, 320, 170, '#E4E9F1');
-    [0, 1, 2, 3].forEach((i) => rect(g, 108, 122 + i * 30, i === 3 ? 150 : 264, 9, C.encre));
-    s.forEach(([x, y], i) => rond(g, x, y, 26, i === 2 ? C.bordeaux : C.encre));
-  },
-  // 5. Méthode et limites : des mesures avec leur marge d'incertitude
-  (g) => {
-    for (let i = 0; i < 7; i++) {
-      const y = 110 + i * 72, x = 140 + ((i * 83) % 190), m = 34 + ((i * 29) % 46);
-      trait(g, [[50, y], [430, y]], '#DDE2EA', 2);
-      trait(g, [[x - m, y], [x + m, y]], C.ardoise, 5);
-      trait(g, [[x - m, y - 12], [x - m, y + 12]], C.ardoise, 5); trait(g, [[x + m, y - 12], [x + m, y + 12]], C.ardoise, 5);
-      rond(g, x, y, 11, C.encre);
+  tex.anisotropy = 8;
+  function ecrire(d) {
+    g.setTransform(echelle, 0, 0, echelle, 0, 0);
+    g.fillStyle = fond; g.fillRect(0, 0, PW, PH);
+    g.lineCap = 'butt'; g.lineJoin = 'round';
+    dessin?.(g, d, folio);
+    if (fond === C.papier) {
+      // Filet de bord et ombre de la reliure (à gauche pour un recto, à droite pour un verso).
+      g.strokeStyle = '#A3AEC2'; g.lineWidth = 2; g.strokeRect(1, 1, PW - 2, PH - 2);
+      const x0 = verso ? PW : 0, x1 = verso ? PW - 44 : 44;
+      const ombre = g.createLinearGradient(x0, 0, x1, 0);
+      ombre.addColorStop(0, 'rgba(20,32,58,.26)'); ombre.addColorStop(1, 'rgba(20,32,58,0)');
+      g.fillStyle = ombre; g.fillRect(Math.min(x0, x1), 0, 44, PH);
     }
-  },
-];
-const couverture = (g) => {
-  g.strokeStyle = C.laiton; g.lineWidth = 2; g.strokeRect(24, 24, PW - 48, PH - 48);
-  for (const c of CONTOURS) trait(g, [...c, c[0]].map(([x, z]) => [PW / 2 + x * 33, PH / 2 + z * 33]), C.parchemin, 4);
-  rect(g, 24, PH - 60, 90, 12, C.parchemin); rect(g, 204, PH - 60, 90, 12, C.parchemin); rect(g, 384, PH - 60, 72, 12, C.parchemin);
-};
+    tex.needsUpdate = true;
+  }
+  return { tex, ecrire };
+}
 
-export const NB_DOUBLES = SCHEMAS.length;
+export const NB_DOUBLES = DOUBLES.length;
 
 export function creerRapport({ mobile }) {
   const groupe = new THREE.Group();
@@ -92,9 +43,13 @@ export function creerRapport({ mobile }) {
 
   /* ---------- Feuilles : recto = page de droite, verso = page de gauche suivante ---------- */
   const SEG = 12;
+  const echelle = mobile ? 1.5 : 2.4; // finesse du texte
+  const pages = [];
   const feuilles = Array.from({ length: NB_DOUBLES + 1 }, (_, k) => {
-    const recto = k === 0 ? page(couverture, C.encre) : page(SCHEMAS[k - 1]);
-    const verso = k === NB_DOUBLES ? page(() => {}, C.encre) : page(texteFigure(k + 1), C.papier, true);
+    const pr = creerPage({ echelle, fond: k ? C.papier : C.encre, dessin: k ? DOUBLES[k - 1][1] : couverture, folio: k * 2 + 1 });
+    const pv = creerPage({ echelle, fond: k < NB_DOUBLES ? C.papier : C.encre, verso: true, dessin: DOUBLES[k]?.[0], folio: k * 2 + 2 });
+    pages.push(pr, pv);
+    const recto = pr.tex, verso = pv.tex;
     verso.wrapS = THREE.RepeatWrapping; verso.repeat.x = -1;
     const geo = new THREE.PlaneGeometry(L, H, SEG, 1);
     const mats = [recto, verso].map((map, i) => new THREE.MeshBasicMaterial({ map, side: i ? THREE.BackSide : THREE.FrontSide, transparent: true }));
@@ -164,14 +119,20 @@ export function creerRapport({ mobile }) {
   nuage.frustumCulled = false;
   groupe.add(nuage);
 
+  let aEcrire = null; // contenu en attente : on n'écrit que si le livre est regardé
   let ouverture = 0; // nombre de feuilles tournées, valeur affichée
   return {
     groupe, livre, NB_DOUBLES,
+    /** Change le contenu : { domaine, ville, themes }. */
+    ecrire(d) {
+      aEcrire = { ...d, hausse: d.themes.find((t) => t.tendance === 'hausse').nom, baisse: d.themes.find((t) => t.tendance === 'baisse').nom };
+    },
     regler(taille) { nuageU.taille.value = taille; },
     /** p : assemblage (0 à 1). double : 0 = fermé, 1 à 5 = double page. Renvoie true si ça bouge encore. */
     avancer(p, double, dt, immediat) {
       groupe.visible = p > 0.001;
       if (!groupe.visible) { ouverture = 0; return false; }
+      if (aEcrire) { pages.forEach((page) => page.ecrire(aEcrire)); aEcrire = null; }
       nuageU.t.value = Math.min(1, p / 0.8);
       nuageU.opacite.value = Math.min(1, p * 8) * (1 - THREE.MathUtils.smoothstep(p, 0.82, 1));
       const op = THREE.MathUtils.smoothstep(p, 0.68, 0.92);

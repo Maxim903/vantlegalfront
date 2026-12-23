@@ -27,6 +27,7 @@ Une fois l'adresse renseignée, il envoie en POST un JSON : `nom`, `cabinet`, `e
 | `src/scene/terrain.js` | Relief, courbes de niveau, mer |
 | `src/scene/reponse.js` | Lignes recherche, réponse de l'IA, sources |
 | `src/scene/rapport.js` | Points et rapport à feuilleter |
+| `src/scene/pages.js` | Textes et figures imprimés dans le rapport |
 | `scripts/` | Régénère le contour de la France et l'image de remplacement |
 
 ## Tester

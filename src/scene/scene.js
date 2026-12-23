@@ -9,7 +9,7 @@ import { VILLES } from './france.js';
 import { creerTerrain, placerThemes, NB_THEMES } from './terrain.js';
 import { creerReponse } from './reponse.js';
 import { creerRapport } from './rapport.js';
-import { RECIT, lireThemes, lireVille, tirage } from '../donnees.js';
+import { DOMAINES, RECIT, lireThemes, lireVille, tirage } from '../donnees.js';
 
 const ville = (id) => VILLES.find((v) => v.id === id);
 const LYON = ville('lyon');
@@ -28,7 +28,7 @@ const PLAN = {
     hausse: { cible: null, az: 34, el: 27, cadre: [3.2, 2.8], decal: [0.19, 0.02], villes: 0 },
     reponse: { cible: null, az: 14, el: 18, cadre: [5.6, 4.9], decal: [0.19, 0], villes: 0 },
     demo: { cible: null, az: -8, el: 43, cadre: [4.9, 3.6], decal: [0.21, 0.02], villes: 0 },
-    rapport: { cible: [0.2, 2.6, 0.4], az: 0, el: 38, cadre: [3.7, 3.1], decal: [0.2, 0.02], villes: 0 },
+    rapport: { cible: [0.2, 2.6, 0.4], az: 0, el: 38, cadre: [3.12, 2.6], decal: [0.2, 0.02], villes: 0 },
   },
   etroit: {
     accueil: { cible: [0.25, 0, 0.1], az: -10, el: 52, cadre: [10.6, 9], decal: [0, 0.3], villes: 1 },
@@ -36,7 +36,7 @@ const PLAN = {
     hausse: { cible: null, az: 34, el: 32, cadre: [2.7, 5.4], decal: [0, -0.17], villes: 0 },
     reponse: { cible: null, az: 14, el: 20, cadre: [3.6, 7], decal: [0, -0.21], villes: 0 },
     demo: { cible: null, az: -8, el: 48, cadre: [4.2, 5], decal: [0, 0], villes: 0 },
-    rapport: { cible: [0.2, 2.6, 0.4], az: 0, el: 38, cadre: [3.4, 3.4], decal: [0, 0], villes: 0 },
+    rapport: { cible: [0.2, 2.6, 0.4], az: 0, el: 38, cadre: [3.12, 3.1], decal: [0, 0], villes: 0 },
   },
 };
 const NOMS = Object.keys(PLAN.large);
@@ -350,7 +350,14 @@ export function creerScene({ toile, calque, reduit, qualiteFixe, zonesTexte }) {
   new ResizeObserver(redimensionner).observe(toile);
   toile.addEventListener('webglcontextlost', (e) => { e.preventDefault(); cancelAnimationFrame(imageId); toile.dispatchEvent(new CustomEvent('perdue')); });
   redimensionner();
-  document.fonts.ready.then(() => { toutes.forEach(mesurer); sale = true; });
+  // Les pages du rapport attendent les polices pour être composées.
+  const composerRapport = () => rapport.ecrire({
+    domaine: DOMAINES[demo.domaine].nom, ville: demo.ville?.nom ?? 'France entière',
+    themes: lireThemes(demo.domaine, demo.ville?.id ?? 'france'),
+  });
+  composerRapport();
+  Promise.all(['600 20px Besley', '400 16px B612', '700 16px B612'].map((p) => document.fonts.load(p)))
+    .then(() => { composerRapport(); toutes.forEach(mesurer); sale = true; });
   imageId = requestAnimationFrame(image);
 
   return {
@@ -358,6 +365,7 @@ export function creerScene({ toile, calque, reduit, qualiteFixe, zonesTexte }) {
     choisir(domaine, idVille) {
       demo.domaine = domaine;
       demo.ville = ville(idVille) ?? null;
+      composerRapport();
       const avant = stations[4];
       calculerStations();
       if (!reduit) glisser(avant, stations[4]);
