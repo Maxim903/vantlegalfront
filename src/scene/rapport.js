@@ -20,10 +20,10 @@ function page(dessin, fond = C.papier, verso = false) {
   dessin(g);
   if (fond === C.papier) {
     // Filet de bord et ombre de la reliure (à gauche pour un recto, à droite pour un verso).
-    g.strokeStyle = '#9FB2B8'; g.lineWidth = 3; g.strokeRect(1.5, 1.5, PW - 3, PH - 3);
+    g.strokeStyle = '#A3AEC2'; g.lineWidth = 3; g.strokeRect(1.5, 1.5, PW - 3, PH - 3);
     const x0 = verso ? PW : 0, x1 = verso ? PW - 60 : 60;
     const ombre = g.createLinearGradient(x0, 0, x1, 0);
-    ombre.addColorStop(0, 'rgba(15,43,56,.28)'); ombre.addColorStop(1, 'rgba(15,43,56,0)');
+    ombre.addColorStop(0, 'rgba(20,32,58,.28)'); ombre.addColorStop(1, 'rgba(20,32,58,0)');
     g.fillStyle = ombre; g.fillRect(Math.min(x0, x1), 0, 60, PH);
   }
   const tex = new THREE.CanvasTexture(toile);
@@ -40,47 +40,47 @@ const texteFigure = (graine) => (g) => {
   rect(g, 50, 94, 130 + (graine * 53) % 90, 20, C.encre);
   for (let i = 0; i < 15; i++) {
     if (i % 5 === 4) continue;
-    rect(g, 50, 170 + i * 28, i % 5 === 3 ? 190 + (graine * 31) % 90 : 350 + ((i * 17 + graine * 7) % 30), 7, '#B9C6CA');
+    rect(g, 50, 170 + i * 28, i % 5 === 3 ? 190 + (graine * 31) % 90 : 350 + ((i * 17 + graine * 7) % 30), 7, '#BBC4D3');
   }
 };
 const SCHEMAS = [
   // 1. Ce que l'on cherche : barres classées
-  (g) => [340, 285, 240, 170, 130, 90, 60].forEach((w, i) => { rect(g, 60, 90 + i * 70, 340, 30, '#E8EDEC'); rect(g, 60, 90 + i * 70, w, 30, C.ocre); }),
-  // 2. Ce qui monte : des courbes, une seule en magenta
+  (g) => [340, 285, 240, 170, 130, 90, 60].forEach((w, i) => { rect(g, 60, 90 + i * 70, 340, 30, '#E6EAF0'); rect(g, 60, 90 + i * 70, w, 30, C.ardoise); }),
+  // 2. Ce qui monte : des courbes, une seule en bordeaux
   (g) => {
-    for (let i = 0; i < 6; i++) trait(g, [[50, 110 + i * 88], [430, 110 + i * 88]], '#DCE4E5', 2);
-    [[0, 330], [1, 400], [2, 470]].forEach(([k, y]) => trait(g, Array.from({ length: 24 }, (_, i) => [50 + i * 16.5, y + 16 * Math.sin(i * 0.6 + k * 2)]), '#8FA6AE', 5));
-    trait(g, Array.from({ length: 24 }, (_, i) => [50 + i * 16.5, 500 - 340 * (i / 23) ** 2.4 + 6 * Math.sin(i)]), C.magenta, 10);
-    rond(g, 430, 160, 13, C.magenta);
+    for (let i = 0; i < 6; i++) trait(g, [[50, 110 + i * 88], [430, 110 + i * 88]], '#DDE2EA', 2);
+    [[0, 330], [1, 400], [2, 470]].forEach(([k, y]) => trait(g, Array.from({ length: 24 }, (_, i) => [50 + i * 16.5, y + 16 * Math.sin(i * 0.6 + k * 2)]), '#93A3BC', 5));
+    trait(g, Array.from({ length: 24 }, (_, i) => [50 + i * 16.5, 500 - 340 * (i / 23) ** 2.4 + 6 * Math.sin(i)]), C.bordeaux, 10);
+    rond(g, 430, 160, 13, C.bordeaux);
   },
   // 3. Qui est visible : une mosaïque de sites par famille
   (g) => {
-    const f = [C.encre, C.ocre, '#7FAAB4'];
+    const f = [C.encre, C.ardoise, C.laiton];
     for (let j = 0; j < 8; j++) for (let i = 0; i < 6; i++) rect(g, 58 + i * 62, 80 + j * 62, 52, 52, j * 6 + i < 9 ? f[0] : j * 6 + i < 28 ? f[1] : f[2]);
   },
   // 4. Ce que répond l'IA : une réponse et ses sources
   (g) => {
     const s = [[90, 470], [190, 540], [300, 540], [395, 470]];
-    s.forEach(([x, y]) => trait(g, [[240, 240], [x, y]], C.magenta, 4));
-    rect(g, 80, 90, 320, 170, '#E3ECED');
+    s.forEach(([x, y]) => trait(g, [[240, 240], [x, y]], C.bordeaux, 4));
+    rect(g, 80, 90, 320, 170, '#E4E9F1');
     [0, 1, 2, 3].forEach((i) => rect(g, 108, 122 + i * 30, i === 3 ? 150 : 264, 9, C.encre));
-    s.forEach(([x, y], i) => rond(g, x, y, 26, i === 2 ? C.magenta : C.encre));
+    s.forEach(([x, y], i) => rond(g, x, y, 26, i === 2 ? C.bordeaux : C.encre));
   },
   // 5. Méthode et limites : des mesures avec leur marge d'incertitude
   (g) => {
     for (let i = 0; i < 7; i++) {
       const y = 110 + i * 72, x = 140 + ((i * 83) % 190), m = 34 + ((i * 29) % 46);
-      trait(g, [[50, y], [430, y]], '#DCE4E5', 2);
-      trait(g, [[x - m, y], [x + m, y]], C.ocre, 5);
-      trait(g, [[x - m, y - 12], [x - m, y + 12]], C.ocre, 5); trait(g, [[x + m, y - 12], [x + m, y + 12]], C.ocre, 5);
+      trait(g, [[50, y], [430, y]], '#DDE2EA', 2);
+      trait(g, [[x - m, y], [x + m, y]], C.ardoise, 5);
+      trait(g, [[x - m, y - 12], [x - m, y + 12]], C.ardoise, 5); trait(g, [[x + m, y - 12], [x + m, y + 12]], C.ardoise, 5);
       rond(g, x, y, 11, C.encre);
     }
   },
 ];
 const couverture = (g) => {
-  g.strokeStyle = '#8FB4BE'; g.lineWidth = 2; g.strokeRect(24, 24, PW - 48, PH - 48);
-  for (const c of CONTOURS) trait(g, [...c, c[0]].map(([x, z]) => [PW / 2 + x * 33, PH / 2 + z * 33]), C.sable, 4);
-  rect(g, 24, PH - 60, 90, 12, C.sable); rect(g, 204, PH - 60, 90, 12, C.sable); rect(g, 384, PH - 60, 72, 12, C.sable);
+  g.strokeStyle = C.laiton; g.lineWidth = 2; g.strokeRect(24, 24, PW - 48, PH - 48);
+  for (const c of CONTOURS) trait(g, [...c, c[0]].map(([x, z]) => [PW / 2 + x * 33, PH / 2 + z * 33]), C.parchemin, 4);
+  rect(g, 24, PH - 60, 90, 12, C.parchemin); rect(g, 204, PH - 60, 90, 12, C.parchemin); rect(g, 384, PH - 60, 72, 12, C.parchemin);
 };
 
 export const NB_DOUBLES = SCHEMAS.length;
@@ -138,7 +138,7 @@ export function creerRapport({ mobile }) {
   nuageGeo.setAttribute('hasard', new THREE.BufferAttribute(al, 1));
   const nuageU = {
     t: { value: 0 }, taille: { value: 1 }, pose: { value: new THREE.Matrix4() }, opacite: { value: 0 },
-    c1: { value: couleur('encre') }, c2: { value: couleur('ocre') }, c3: { value: couleur('magenta') },
+    c1: { value: couleur('encre') }, c2: { value: couleur('laiton') }, c3: { value: couleur('bordeaux') },
   };
   const nuage = new THREE.Points(nuageGeo, new THREE.ShaderMaterial({
     uniforms: nuageU, transparent: true, depthWrite: false,

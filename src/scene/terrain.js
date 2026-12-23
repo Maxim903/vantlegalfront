@@ -86,7 +86,7 @@ const VERT = /* glsl */ `
 
 const FRAG = /* glsl */ `
   uniform sampler2D uCote;
-  uniform vec3 cSable, cOcre, cTerre, cEncre, cMagenta, cLarge;
+  uniform vec3 cParchemin, cArdoise, cMarine, cEncre, cBordeaux, cLarge;
   uniform float uVoile;
   varying float vH; varying float vM; varying vec3 vN; varying vec2 vP;
   float courbe(float h, float pas, float ep) {
@@ -97,15 +97,16 @@ const FRAG = /* glsl */ `
   void main() {
     if (texture2D(uCote, vP / ${(DEMI * 2).toFixed(1)} + 0.5).r < 0.012) discard;
     // Teintes d'altitude, comme dans un atlas.
-    vec3 c = mix(cSable, cOcre, smoothstep(0.08, 0.85, vH));
-    c = mix(c, cTerre, smoothstep(0.85, 1.9, vH) * 0.8);
-    c = mix(c, cMagenta, smoothstep(0.35, 0.9, vM) * smoothstep(0.1, 0.55, vH) * 0.88);
+    vec3 c = mix(cParchemin, cArdoise, smoothstep(0.06, 0.6, vH));
+    c = mix(c, cMarine, smoothstep(0.45, 1.25, vH));
+    c = mix(c, cBordeaux, smoothstep(0.35, 0.9, vM) * smoothstep(0.1, 0.55, vH) * 0.88);
     // Ombrage venant du nord-ouest, convention cartographique.
     float l = dot(normalize(vN), normalize(vec3(-0.55, 0.75, -0.35)));
     c *= mix(mix(0.62, 0.8, vM), 1.1, smoothstep(0.0, 0.95, l));
     // Courbes de niveau, une sur cinq est renforcée.
     float t = max(courbe(vH, 0.08, 0.5) * 0.36, courbe(vH, 0.4, 0.9) * 0.6) * smoothstep(0.02, 0.06, vH);
-    c = mix(c, cEncre, t);
+    // Traits foncés sur les terres claires, clairs sur les sommets marine.
+    c = mix(c, mix(cEncre, cParchemin, smoothstep(0.62, 0.95, vH) * (1.0 - vM)), t);
     gl_FragColor = vec4(mix(c, cLarge, uVoile), 1.0);
   }`;
 
@@ -117,8 +118,8 @@ export function creerTerrain({ mobile }) {
     uHausse: { value: new Array(NB_THEMES).fill(0) },
     uCote: { value: cote },
     uVoile: { value: 0 },
-    cSable: { value: couleur('sable') }, cOcre: { value: couleur('ocre') }, cTerre: { value: couleur('terre') },
-    cEncre: { value: couleur('encre') }, cMagenta: { value: couleur('magenta') }, cLarge: { value: couleur('large') },
+    cParchemin: { value: couleur('parchemin') }, cArdoise: { value: couleur('ardoise') }, cMarine: { value: couleur('marine') },
+    cEncre: { value: couleur('encre') }, cBordeaux: { value: couleur('bordeaux') }, cLarge: { value: couleur('large') },
   };
   const groupe = new THREE.Group();
 
@@ -132,8 +133,8 @@ export function creerTerrain({ mobile }) {
   // Socle : la tranche de la carte
   const formes = CONTOURS.map((c) => new THREE.Shape(c.map(([x, z]) => new THREE.Vector2(x, -z))));
   const socle = new THREE.ExtrudeGeometry(formes, { depth: 0.16, bevelEnabled: false }).rotateX(-Math.PI / 2).translate(0, -0.16, 0);
-  const matieres = ['sable', 'ocre'].map((nom, i) => new THREE.ShaderMaterial({
-    uniforms: { c: { value: couleur(nom).multiplyScalar(i ? 0.8 : 1.03) }, cLarge: uniforms.cLarge, uVoile: uniforms.uVoile },
+  const matieres = ['parchemin', 'laiton'].map((nom, i) => new THREE.ShaderMaterial({
+    uniforms: { c: { value: couleur(nom).multiplyScalar(i ? 0.85 : 1.03) }, cLarge: uniforms.cLarge, uVoile: uniforms.uVoile },
     vertexShader: 'void main(){ gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: 'uniform vec3 c, cLarge; uniform float uVoile; void main(){ gl_FragColor = vec4(mix(c, cLarge, uVoile), 1.0); }',
   }));

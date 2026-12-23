@@ -43,7 +43,7 @@ export function creerReponse() {
     const r = demiHauteur * 0.0055;
     tube(depart, noeuds.question, droite.clone().multiplyScalar(-0.85), 'encre', 0, 0.25, r);
     tube(noeuds.question, noeuds.reponse, haut.clone().multiplyScalar(0.2), 'encre', 0.25, 0.5, r);
-    noeuds.sources.forEach((s, i) => tube(noeuds.reponse, s, droite.clone().multiplyScalar((i % 2 ? 0.1 : -0.1)), 'magenta', 0.5 + i * 0.07, 0.75 + i * 0.07, r));
+    noeuds.sources.forEach((s, i) => tube(noeuds.reponse, s, droite.clone().multiplyScalar((i % 2 ? 0.1 : -0.1)), 'bordeaux', 0.5 + i * 0.07, 0.75 + i * 0.07, r));
   }
 
   function avancer(p) {
