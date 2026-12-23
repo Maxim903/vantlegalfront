@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Études de marché juridique pour avocats | Vantedge Legal Intelligence</title>
+  <meta name="description" content="Ce que les justiciables recherchent sur Google, les sites visibles et les réponses de l’IA, par domaine du droit et par territoire. Synthèse gratuite pour les avocats.">
+  <meta name="theme-color" content="#EFF4F4">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="Voyez ce que vos futurs clients cherchent.">
+  <meta property="og:description" content="Des études de marché juridique par domaine et par territoire, pour les avocats et les professionnels du droit.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/src/fonts/besley-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/src/fonts/b612-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/src/style.css">
+  <script type="module" src="/src/main.js"></script>
+</head>
+<body class="accueil">
+<a class="evitement" href="#demonstration">Aller à la démonstration</a>
+<a class="evitement" href="#synthese">Aller au formulaire</a>
+
+<!-- Décor : image fixe, puis scène 3D par-dessus si l'appareil le permet. Le texte n'en dépend jamais. -->
+<div class="decor" aria-hidden="true">
+  <picture hidden>
+    <source media="(max-width: 960px)" srcset="/relief-france-mobile.jpg">
+    <img src="/relief-france.jpg" alt="" width="1920" height="1080" loading="lazy">
+  </picture>
+  <canvas id="relief"></canvas>
+  <div id="calque"></div>
+</div>
+<noscript><style>.decor picture{display:block!important}.commandes,.menu-bouton{display:none!important}.entete nav{display:flex!important}</style></noscript>
+
+<header class="entete">
+  <a class="marque" href="#accueil" aria-label="Vantedge Legal Intelligence, retour à l’accueil"><b>Vantedge</b> <span>Legal Intelligence</span></a>
+  <button class="menu-bouton" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+  <nav id="menu" aria-label="Navigation principale">
+    <a href="#demonstration">Démonstration</a>
+    <a href="#etude">L’étude</a>
+    <a href="#methode">Méthode</a>
+    <a href="#offres">Offres</a>
+    <a href="#questions">Questions</a>
+  </nav>
+  <a class="bouton petit" href="#synthese"><span class="long">Recevoir une synthèse gratuite</span><span class="court">Synthèse gratuite</span></a>
+</header>
+
+<main>
+  <!-- 1. ACCUEIL -->
+  <section class="scene" id="accueil" data-station="0">
+    <div class="ecran">
+      <div class="ouverture" data-zone>
+        <h1>Voyez ce que vos futurs clients cherchent.</h1>
+        <p class="sous-titre">Des études de marché juridique par domaine et par territoire.</p>
+        <p class="pour-qui">Pour les avocats et les professionnels du droit. À partir des recherches faites sur Google.</p>
+        <div class="actions">
+          <a class="bouton" href="#synthese">Recevoir une synthèse gratuite</a>
+          <a class="lien-action" data-rendez-vous href="#synthese">Réserver un échange de 15 minutes</a>
+        </div>
+      </div>
+      <p class="legende-carte" data-zone>Plus le relief est haut, plus on recherche. <strong>Données de démonstration.</strong></p>
+    </div>
+  </section>
+
+  <!-- 2. LE CONSTAT -->
+  <section id="constat" aria-labelledby="titre-constat">
+    <div class="scene" data-station="1">
+      <div class="ecran">
+        <div class="cartouche" data-zone>
+          <h2 id="titre-constat">Avant de vous appeler, on cherche.</h2>
+          <p>Un licenciement, un divorce, un bail à rompre : une question juridique passe souvent par Google.</p>
+          <p>D’une ville à l’autre, les sujets n’ont pas le même poids. Chaque sommet de la carte est un thème.</p>
+          <p class="mention">Données de démonstration</p>
+        </div>
+      </div>
+    </div>
+    <div class="scene" data-station="2">
+      <div class="ecran">
+        <div class="cartouche" data-zone>
+          <h3>Un sujet peut monter en quelques mois.</h3>
+          <p>Une réforme, une décision, une actualité locale : l’intérêt du public se déplace.</p>
+          <p>L’étude montre ces mouvements. Elle ne prédit pas les contentieux.</p>
+          <p class="mention">Données de démonstration. <span class="cle-hausse">Sujet en hausse</span></p>
+        </div>
+      </div>
+    </div>
+    <div class="scene" data-station="3">
+      <div class="ecran">
+        <div class="cartouche" data-zone>
+          <h3>L’IA de Google répond avant vous.</h3>
+          <p>Depuis juillet 2026, Google affiche en France des réponses rédigées par son IA pour une partie des recherches.</p>
+          <p>Ces réponses citent quelques sources : un site public, un annuaire, parfois un cabinet. L’étude relève lesquelles.</p>
+          <p class="mention">Exemple illustratif, sans relevé réel</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. DÉMONSTRATION -->
+  <section class="scene libre" id="demonstration" data-station="4" aria-labelledby="titre-demo">
+    <div class="colonne">
+    <div class="cartouche demo" data-zone>
+      <h2 id="titre-demo">Choisissez un domaine et une ville.</h2>
+      <p class="bandeau-demo"><strong>Données de démonstration.</strong> Ces niveaux sont fictifs. Ils montrent le principe, pas votre marché.</p>
+      <div class="choix">
+        <label for="demo-domaine">Domaine</label>
+        <select id="demo-domaine"></select>
+        <label for="demo-ville">Ville</label>
+        <select id="demo-ville"></select>
+      </div>
+    </div>
+    <div class="fenetre" aria-hidden="true"></div>
+    <div class="cartouche demo" data-zone>
+      <p id="demo-resume" class="hors-ecran" role="status"></p>
+      <table class="lecture">
+        <caption class="hors-ecran">Thèmes du domaine choisi, données de démonstration</caption>
+        <thead><tr><th scope="col">Thème</th><th scope="col">Demande</th><th scope="col">Tendance</th></tr></thead>
+        <tbody id="demo-table"><tr><td colspan="3">Activez JavaScript pour utiliser la démonstration.</td></tr></tbody>
+      </table>
+      <a class="bouton" id="demo-action" href="#synthese">Recevoir une synthèse gratuite</a>
+    </div>
+    </div>
+  </section>
+
+  <!-- 4. CONTENU D'UNE ÉTUDE -->
+  <section class="scene libre" id="etude" data-station="5" aria-labelledby="titre-etude">
+    <div class="colonne">
+    <div class="cartouche etude-tete" data-zone>
+      <h2 id="titre-etude">Tout tient dans un rapport.</h2>
+      <p>Un domaine du droit, un territoire, cinq parties. Feuilletez-le.</p>
+    </div>
+    <div class="fenetre" aria-hidden="true"></div>
+    <div class="cartouche etude-pages" data-zone>
+      <div class="feuillets" id="feuillets">
+        <article data-page="1"><h3>Ce que les justiciables recherchent</h3><p>Les questions posées, avec leurs mots. Les thèmes sont classés du plus au moins recherché.</p></article>
+        <article data-page="2"><h3>Les sujets qui montent</h3><p>Les thèmes en hausse, stables ou en baisse sur la période étudiée.</p></article>
+        <article data-page="3"><h3>Les sites visibles</h3><p>Qui apparaît dans les résultats : cabinets, annuaires, sites publics.</p></article>
+        <article data-page="4"><h3>Les réponses de l’IA de Google</h3><p>Comment elle répond aux questions juridiques du domaine, et qui elle cite.</p></article>
+        <article data-page="5"><h3>La méthode et ses limites</h3><p>Les sources, les dates de relevé et le degré de confiance de chaque résultat.</p></article>
+      </div>
+      <div class="tourner">
+        <button type="button" id="page-avant">Page précédente</button>
+        <span id="page-numero" role="status"></span>
+        <button type="button" id="page-apres">Page suivante</button>
+      </div>
+    </div>
+    </div>
+  </section>
+
+  <div class="suite" id="suite">
+    <!-- 5. MÉTHODE -->
+    <section id="methode" class="bloc" aria-labelledby="titre-methode">
+      <h2 id="titre-methode">Une méthode que vous pouvez vérifier.</h2>
+      <ol class="etapes">
+        <li><h3>Cadrage</h3><p>Nous fixons avec vous le domaine, le territoire et la question à éclairer.</p></li>
+        <li><h3>Collecte</h3><p>Nous relevons les recherches, les sites affichés et les réponses de l’IA. Chaque relevé est daté. Sources : {{OUTILS_COLLECTE}}.</p></li>
+        <li><h3>Analyse</h3><p>Nous regroupons les recherches par thème, puis comparons leur poids et leur évolution.</p></li>
+        <li><h3>Restitution</h3><p>Vous recevez le rapport. Nous le parcourons ensemble et répondons à vos questions.</p></li>
+      </ol>
+      <div class="limites">
+        <h3>Ce que les données ne disent pas</h3>
+        <ul>
+          <li><strong>Une recherche n’est pas un dossier.</strong> Elle indique un intérêt, pas une intention de consulter.</li>
+          <li><strong>Les volumes sont des estimations.</strong> Ils donnent un ordre de grandeur, pas un décompte.</li>
+          <li><strong>Un petit territoire fournit peu de données.</strong> Nous le signalons, ou nous élargissons la zone avec vous.</li>
+          <li><strong>Les réponses de l’IA varient.</strong> Elles changent selon le moment, le lieu et la formulation.</li>
+          <li><strong>L’étude décrit le passé récent.</strong> Elle ne prédit ni les contentieux ni votre activité.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 6. OFFRES -->
+    <section id="offres" class="bloc" aria-labelledby="titre-offres">
+      <h2 id="titre-offres">Quatre façons de travailler avec nous.</h2>
+      <div class="offres">
+        <article class="offre principale">
+          <h3>Synthèse gratuite</h3>
+          <p class="prix">0 €</p>
+          <p>Un premier aperçu, pour juger notre travail sur pièce.</p>
+          <ol>
+            <li>Vous indiquez un domaine et une ville.</li>
+            <li>Nous préparons un aperçu : sujets recherchés, sites visibles, réponses de l’IA.</li>
+            <li>Vous décidez de la suite, sans engagement.</li>
+          </ol>
+          <p class="delai">Réponse : {{DELAI_SYNTHESE}}</p>
+          <a class="bouton" href="#synthese">Recevoir une synthèse gratuite</a>
+        </article>
+        <article class="offre">
+          <h3>Étude complète</h3>
+          <p class="prix">{{PRIX_ETUDE}}</p>
+          <p>Les cinq parties du rapport, pour un domaine et un territoire, avec une restitution. Utile avant d’ouvrir un bureau ou de développer une matière.</p>
+          <p class="delai">Livraison : {{DELAI_ETUDE}}</p>
+        </article>
+        <article class="offre">
+          <h3>Diagnostic avant/après</h3>
+          <p class="prix">{{PRIX_DIAGNOSTIC}}</p>
+          <p>Deux relevés identiques, avant et après un changement : nouveau site, nouvelle matière, nouvelle implantation. Vous voyez ce qui a bougé.</p>
+        </article>
+        <article class="offre">
+          <h3>Suivi trimestriel</h3>
+          <p class="prix">{{PRIX_SUIVI}}</p>
+          <p>La même étude, mise à jour tous les trois mois. Vous suivez les sujets, les sites visibles et les sources citées par l’IA.</p>
+        </article>
+      </div>
+      <p class="hesitation">Vous hésitez ? <a class="lien-action" data-rendez-vous href="#synthese">Réserver un échange de 15 minutes</a></p>
+    </section>
+
+    <!-- 7. QUESTIONS (reprises automatiquement dans les données structurées) -->
+    <section id="questions" class="bloc deux-colonnes" aria-labelledby="titre-questions">
+      <h2 id="titre-questions">Questions fréquentes</h2>
+      <div class="faq">
+        <details><summary>L’étude va-t-elle m’apporter des clients ?</summary><p>Nous ne le promettons pas. L’étude décrit ce que le public recherche et qui est visible. Ce que vous en faites, et ses effets, dépendent de vous.</p></details>
+        <details><summary>D’où viennent les données ?</summary><p>Des recherches faites sur Google, des résultats affichés et des réponses de son IA. Le rapport indique la source et la date de chaque relevé.</p></details>
+        <details><summary>Pouvez-vous identifier les personnes qui recherchent ?</summary><p>Non. L’étude porte sur des volumes regroupés par thème et par territoire. Elle ne contient aucune information sur des personnes.</p></details>
+        <details><summary>Est-ce compatible avec ma déontologie ?</summary><p>L’étude est un document d’information. Elle ne comporte ni démarchage, ni mise en relation avec des justiciables. L’usage que vous en faites reste soumis aux règles de votre profession.</p></details>
+        <details><summary>Ma ville est petite. Est-ce utile ?</summary><p>Cela dépend du volume de recherches. S’il est trop faible pour être fiable, nous vous le disons et proposons une zone plus large.</p></details>
+        <details><summary>Que contient la synthèse gratuite ?</summary><p>Un aperçu court pour le domaine et la ville que vous indiquez. Il vous permet de juger notre travail avant toute commande.</p></details>
+      </div>
+    </section>
+
+    <!-- 8. FORMULAIRE -->
+    <section id="synthese" class="demande" aria-labelledby="titre-synthese">
+      <div class="bloc deux-colonnes">
+        <div>
+          <h2 id="titre-synthese">Recevoir une synthèse gratuite</h2>
+          <p>Indiquez un domaine et une ville. Vous recevez un premier aperçu par e-mail.</p>
+          <p>Délai : {{DELAI_SYNTHESE}}. Sans engagement.</p>
+        </div>
+        <form id="formulaire" novalidate>
+          <p class="avis" id="avis-envoi" hidden><strong>Formulaire à relier.</strong> Aucun service d’envoi n’est encore configuré : rien ne sera transmis.</p>
+          <div class="champ"><label for="nom">Nom</label><input id="nom" name="nom" autocomplete="name" required></div>
+          <div class="champ"><label for="cabinet">Cabinet</label><input id="cabinet" name="cabinet" autocomplete="organization" required></div>
+          <div class="champ large"><label for="email">E-mail professionnel</label><input id="email" name="email" type="email" autocomplete="email" required></div>
+          <div class="champ"><label for="domaine">Domaine du droit</label><input id="domaine" name="domaine" list="liste-domaines" required><datalist id="liste-domaines"></datalist></div>
+          <div class="champ"><label for="ville">Ville</label><input id="ville" name="ville" autocomplete="address-level2" required></div>
+          <div class="case large"><input type="checkbox" id="echange" name="echange" value="oui"><label for="echange">Je souhaite aussi un échange de 15 minutes</label></div>
+          <!-- Piège à robots : invisible et ignoré par les lecteurs d'écran -->
+          <div class="hors-ecran" aria-hidden="true"><label>Ne pas remplir<input name="site_web" tabindex="-1" autocomplete="off"></label></div>
+          <p class="donnees large">Vos données servent à préparer votre synthèse et à vous répondre. Elles ne sont pas vendues. Vous pouvez demander leur suppression à tout moment. <a href="confidentialite.html">Politique de confidentialité</a></p>
+          <button class="bouton large" type="submit">Recevoir une synthèse gratuite</button>
+          <p class="retour large" id="retour" role="status"></p>
+          <noscript><p class="large">Ce formulaire nécessite JavaScript. Vous pouvez aussi écrire à {{EMAIL_CONTACT}}.</p></noscript>
+        </form>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="pied">
+  <div>
+    <p class="marque"><b>Vantedge</b> <span>Legal Intelligence</span></p>
+    <p>Études de marché juridique par domaine et par territoire.</p>
+  </div>
+  <nav aria-label="Informations légales">
+    <a href="mentions-legales.html">Mentions légales</a>
+    <a href="confidentialite.html">Confidentialité</a>
+    <a href="#synthese">Contact</a>
+  </nav>
+  <p>{{EMAIL_CONTACT}}<br>{{TELEPHONE}}</p>
+  <p class="note">Ce site n’utilise ni cookie ni traceur. Google est une marque de Google LLC. Vantedge Legal Intelligence n’est pas affiliée à Google.</p>
+</footer>
+
+<!-- Commandes de l'animation -->
+<div class="commandes" id="commandes" hidden>
+  <div class="echelle" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <button type="button" id="passer">Passer l’animation</button>
+  <button type="button" id="figer" aria-pressed="false">Figer le relief</button>
+</div>
+</body>
+</html>
