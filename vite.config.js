@@ -2,7 +2,7 @@ import { defineConfig } from 'vite';
 import { fileURLToPath } from 'node:url';
 import config from './site.config.js';
 
-const pages = ['index', 'mentions-legales', 'confidentialite'];
+const pages = ['index', 'commander', 'mentions-legales', 'confidentialite'];
 const titre = 'Vantedge Legal Intelligence';
 const brut = (html) => html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 

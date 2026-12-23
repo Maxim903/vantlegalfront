@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Composer une étude de marché juridique | Vantedge Legal Intelligence</title>
+  <meta name="description" content="Choisissez le domaine du droit, les thèmes, le territoire et la période. Composez votre étude des recherches juridiques sur Google et demandez-la en ligne.">
+  <meta name="theme-color" content="#FDFDFC">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="Composez votre étude de marché juridique">
+  <meta property="og:description" content="Un domaine du droit, un territoire, une période : vous réglez l’étude, nous relevons les données.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/src/fonts/besley-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/src/fonts/b612-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/src/style.css">
+  <link rel="stylesheet" href="/src/commander.css">
+  <script type="module" src="/src/commander.js"></script>
+</head>
+<body class="commande">
+<a class="evitement" href="#composer">Aller aux réglages</a>
+<a class="evitement" href="#demande">Aller à la demande</a>
+
+<header class="entete">
+  <a class="marque" href="./" aria-label="Vantedge Legal Intelligence, retour à l’accueil"><b>Vantedge</b> <span>Legal Intelligence</span></a>
+  <button class="menu-bouton" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+  <nav id="menu" aria-label="Navigation principale">
+    <a href="./">Accueil</a>
+    <a href="#composer">Réglages</a>
+    <a href="#contenu">Contenu</a>
+    <a href="#deroulement">Déroulement</a>
+    <a href="#questions">Questions</a>
+  </nav>
+  <a class="bouton petit" href="#demande"><span class="long">Demander cette étude</span><span class="court">Demander</span></a>
+</header>
+
+<main>
+  <div class="atelier">
+    <div class="reglages" id="composer">
+      <h1>Composez votre étude</h1>
+      <p class="sous-titre">Un domaine du droit, un territoire, une période. Vous réglez l’étude, nous relevons ce que le public cherche sur Google et qui lui répond.</p>
+      <noscript><p class="avis">Les réglages nécessitent JavaScript. Vous pouvez aussi décrire votre besoin à {{EMAIL_CONTACT}}.</p></noscript>
+
+      <fieldset>
+        <legend><h2>Formule</h2></legend>
+        <div class="formules">
+          <label><input type="radio" name="formule" value="etude" checked><span><b>Étude complète</b> Les cinq parties du rapport, puis une restitution.</span><i>{{PRIX_ETUDE}}</i></label>
+          <label><input type="radio" name="formule" value="diagnostic"><span><b>Diagnostic avant/après</b> Deux relevés identiques, autour d’un changement.</span><i>{{PRIX_DIAGNOSTIC}}</i></label>
+          <label><input type="radio" name="formule" value="suivi"><span><b>Suivi trimestriel</b> La même étude, mise à jour tous les trois mois.</span><i>{{PRIX_SUIVI}}</i></label>
+        </div>
+        <div class="paire" id="reglage-diagnostic" hidden>
+          <div class="champ"><label for="changement">Changement à mesurer</label>
+            <select id="changement"><option>Nouveau site</option><option>Nouvelle matière</option><option>Nouvelle implantation</option><option>Autre changement</option></select></div>
+          <div class="champ"><label for="date-changement">Date du changement</label><input type="date" id="date-changement" aria-describedby="aide-date"></div>
+          <p class="aide" id="aide-date" role="status">Le relevé « avant » doit être fait avant cette date.</p>
+        </div>
+        <div class="paire" id="reglage-suivi" hidden>
+          <div class="champ"><label for="duree">Durée souhaitée</label>
+            <select id="duree"><option value="2">Six mois, deux éditions</option><option value="4" selected>Un an, quatre éditions</option><option value="8">Deux ans, huit éditions</option></select></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend><h2>Domaine juridique</h2></legend>
+        <div class="champ"><label for="choix-domaine">Une étude porte sur un seul domaine</label><select id="choix-domaine"></select></div>
+      </fieldset>
+
+      <fieldset id="bloc-themes" tabindex="-1">
+        <legend><h2>Thèmes</h2></legend>
+        <p class="ligne-aide"><span id="compte-themes" role="status"></span> <button type="button" class="texte" id="tous-themes">Tout décocher</button></p>
+        <div class="coches" id="themes"></div>
+        <div class="ajout"><label for="autre-theme">Un thème manque</label><div><input id="autre-theme" maxlength="60" autocomplete="off"><button type="button" class="second" id="ajouter-theme">Ajouter</button></div></div>
+      </fieldset>
+
+      <fieldset id="bloc-zones" tabindex="-1">
+        <legend><h2>Territoire</h2></legend>
+        <div class="crans" id="niveaux">
+          <label><input type="radio" name="niveau" value="ville" checked><span>Ville</span></label>
+          <label><input type="radio" name="niveau" value="departement"><span>Département</span></label>
+          <label><input type="radio" name="niveau" value="region"><span>Région</span></label>
+          <label><input type="radio" name="niveau" value="france"><span>France entière</span></label>
+        </div>
+        <div id="choix-zones">
+          <ul class="retenus" id="zones" aria-label="Territoires retenus"></ul>
+          <div class="ajout"><label for="zone" id="nom-zone">Ajouter une ville</label><div><input id="zone" list="suggestions" maxlength="60" autocomplete="off" aria-describedby="aide-zone"><datalist id="suggestions"></datalist><button type="button" class="second" id="ajouter-zone">Ajouter</button></div></div>
+        </div>
+        <p class="aide" id="aide-zone" role="status"></p>
+      </fieldset>
+
+      <fieldset>
+        <legend><h2>Temporalité</h2></legend>
+        <div class="crans" id="periodes">
+          <label><input type="radio" name="periode" value="12" checked><span>12 mois</span></label>
+          <label><input type="radio" name="periode" value="24"><span>24 mois</span></label>
+          <label><input type="radio" name="periode" value="36"><span>36 mois</span></label>
+          <label><input type="radio" name="periode" value="dates"><span>Dates précises</span></label>
+        </div>
+        <div class="paire" id="dates" hidden>
+          <div class="champ"><label for="debut">Du mois de</label><select id="debut"></select></div>
+          <div class="champ"><label for="fin">Au mois de</label><select id="fin"></select></div>
+        </div>
+        <p class="aide" id="aide-periode" role="status"></p>
+        <div class="paire">
+          <div class="champ"><label for="lecture">Lecture des résultats</label><select id="lecture"><option value="mois">Mois par mois</option><option value="trimestre">Par trimestre</option></select></div>
+          <div class="case"><input type="checkbox" id="comparaison" checked><label for="comparaison">Comparer aux mêmes mois de l’année précédente</label></div>
+        </div>
+        <p class="aide">La période porte sur les recherches. Les sites visibles et les réponses de l’IA sont relevés au moment de l’étude : ils ne se reconstituent pas.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend><h2>Précisions</h2></legend>
+        <div class="paire">
+          <div class="champ"><label for="appareils">Appareils</label><select id="appareils"><option value="mobile et ordinateur">Mobile et ordinateur</option><option value="mobile">Mobile seulement</option><option value="ordinateur">Ordinateur seulement</option></select></div>
+          <div class="champ"><label for="site">Votre site, à situer dans les résultats <span id="site-statut">(facultatif)</span></label><input id="site" inputmode="url" autocomplete="url" placeholder="www.exemple.fr" maxlength="120"></div>
+          <div class="champ tout"><label for="question">La décision que l’étude doit éclairer (facultatif)</label><textarea id="question" rows="3" maxlength="600"></textarea></div>
+        </div>
+      </fieldset>
+    </div>
+
+    <!-- La couverture de l'étude, composée en direct -->
+    <aside class="dossier" id="dossier" aria-labelledby="titre-dossier">
+      <div class="couverture">
+        <p class="c-marque">Vantedge Legal Intelligence</p>
+        <h2 id="titre-dossier">Votre étude</h2>
+        <p class="c-domaine" id="c-domaine"></p>
+        <p class="c-lieu" id="c-lieu"></p>
+        <svg id="carte" viewBox="-5.6 -5.8 11.2 12.2" aria-hidden="true"></svg>
+        <dl>
+          <div><dt>Formule</dt><dd id="r-formule"></dd></div>
+          <div><dt>Thèmes</dt><dd id="r-themes"></dd></div>
+          <div><dt>Période</dt><dd id="r-periode"></dd></div>
+          <div><dt>Lecture</dt><dd id="r-lecture"></dd></div>
+          <div><dt>Appareils</dt><dd id="r-appareils"></dd></div>
+        </dl>
+      </div>
+      <div class="total">
+        <p id="prix" class="prix-total" role="status"></p>
+        <p id="detail-prix"></p>
+        <a class="bouton" href="#demande">Demander cette étude</a>
+      </div>
+    </aside>
+  </div>
+
+  <section id="contenu" class="bloc" aria-labelledby="titre-contenu">
+    <h2 id="titre-contenu">Ce que vous recevrez</h2>
+    <p class="intro">Un rapport en cinq parties. L’exemple ci-dessous reprend votre domaine et votre territoire. <strong>Données de démonstration :</strong> les niveaux sont fictifs.</p>
+    <div class="apercu">
+      <ol id="parties">
+        <li><button type="button" aria-pressed="true">Ce que les justiciables recherchent</button><p>Les questions posées, avec les mots du public, classées par thème.</p></li>
+        <li><button type="button" aria-pressed="false">Les sujets qui montent</button><p>Les thèmes en hausse, stables ou en baisse sur votre période.</p></li>
+        <li><button type="button" aria-pressed="false">Les sites visibles</button><p>La place des cabinets, des annuaires et des sites publics.</p></li>
+        <li><button type="button" aria-pressed="false">Les réponses de l’IA de Google</button><p>Ce qu’elle répond, et les sources qu’elle cite.</p></li>
+        <li><button type="button" aria-pressed="false">La méthode et ses limites</button><p>Les sources, les dates et le degré de confiance de chaque résultat.</p></li>
+      </ol>
+      <div class="double" role="img" id="double"><canvas></canvas><canvas></canvas></div>
+    </div>
+  </section>
+
+  <section id="deroulement" class="bloc" aria-labelledby="titre-deroulement">
+    <h2 id="titre-deroulement">Après votre demande</h2>
+    <ol class="etapes trois">
+      <li><h3>Vérification</h3><p>Nous regardons si votre territoire fournit assez de recherches. Sinon, nous vous proposons une zone plus large.</p></li>
+      <li><h3>Devis</h3><p>Vous recevez un prix et un délai pour l’étude telle que vous l’avez réglée. Rien n’est dû avant votre accord.</p></li>
+      <li><h3>Étude</h3><p>Nous relevons, analysons et rédigeons. Vous recevez le rapport, puis nous le parcourons ensemble. Livraison : {{DELAI_ETUDE}}.</p></li>
+    </ol>
+    <div class="limites">
+      <h3>Ce que nous ne promettons pas</h3>
+      <ul>
+        <li><strong>Ni clients, ni dossiers.</strong> Une recherche indique un intérêt, pas une intention de consulter.</li>
+        <li><strong>Pas de décompte exact.</strong> Les volumes sont des estimations.</li>
+        <li><strong>Pas de prédiction.</strong> L’étude décrit une période passée. Elle n’annonce pas les contentieux à venir.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="questions" class="bloc deux-colonnes" aria-labelledby="titre-questions">
+    <h2 id="titre-questions">Questions sur la commande</h2>
+    <div class="faq">
+      <details><summary>Puis-je étudier plusieurs domaines ?</summary><p>Une étude porte sur un seul domaine, pour rester précise. Si vous en exercez plusieurs, faites une demande par domaine, ou indiquez-le dans la case « La décision que l’étude doit éclairer ».</p></details>
+      <details><summary>Ma ville n’est pas dans les suggestions. Que faire ?</summary><p>Écrivez son nom, puis ajoutez-la. Si elle fournit trop peu de recherches, nous vous proposons le département ou la région.</p></details>
+      <details><summary>Pourquoi la période s’arrête-t-elle au mois dernier ?</summary><p>Les volumes de recherche sont publiés par mois entier. Le mois en cours n’est donc pas comparable aux autres.</p></details>
+      <details><summary>Puis-je modifier mes réglages après l’envoi ?</summary><p>Oui, jusqu’à votre accord sur le devis.</p></details>
+      <details><summary>Comment se passe le paiement ?</summary><p>{{CONDITIONS_PAIEMENT}}</p></details>
+      <details><summary>Puis-je juger votre travail avant de commander ?</summary><p>Oui. La synthèse gratuite donne un premier aperçu pour un domaine et une ville. <a href="./#synthese">Recevoir une synthèse gratuite</a></p></details>
+    </div>
+  </section>
+
+  <section id="demande" class="demande" aria-labelledby="titre-demande">
+    <div class="bloc deux-colonnes">
+      <div>
+        <h2 id="titre-demande">Demander cette étude</h2>
+        <p id="resume"></p>
+        <p><a href="#composer">Modifier les réglages</a></p>
+      </div>
+      <form id="formulaire" novalidate>
+        <p class="avis" id="avis-envoi" hidden><strong>Formulaire à relier.</strong> Aucun service d’envoi n’est encore configuré : rien ne sera transmis.</p>
+        <div class="champ"><label for="nom">Nom</label><input id="nom" name="nom" autocomplete="name" required></div>
+        <div class="champ"><label for="cabinet">Cabinet</label><input id="cabinet" name="cabinet" autocomplete="organization" required></div>
+        <div class="champ large"><label for="email">E-mail professionnel</label><input id="email" name="email" type="email" autocomplete="email" required></div>
+        <div class="case large"><input type="checkbox" id="echange" name="echange" value="oui"><label for="echange">Je souhaite aussi un échange de 15 minutes</label></div>
+        <!-- Piège à robots : invisible et ignoré par les lecteurs d'écran -->
+        <div class="hors-ecran" aria-hidden="true"><label>Ne pas remplir<input name="site_web" tabindex="-1" autocomplete="off"></label></div>
+        <p class="donnees large">Cette demande ne vous engage pas. Vos données servent à préparer votre devis et à vous répondre. Elles ne sont pas vendues. <a href="confidentialite.html">Politique de confidentialité</a></p>
+        <button class="bouton large" type="submit">Demander cette étude</button>
+        <p class="retour large" id="retour" role="status"></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="pied">
+  <div>
+    <p class="marque"><b>Vantedge</b> <span>Legal Intelligence</span></p>
+    <p>Études de marché juridique par domaine et par territoire.</p>
+  </div>
+  <nav aria-label="Informations légales">
+    <a href="mentions-legales.html">Mentions légales</a>
+    <a href="confidentialite.html">Confidentialité</a>
+    <a href="./#synthese">Contact</a>
+  </nav>
+  <p>{{EMAIL_CONTACT}}<br>{{TELEPHONE}}</p>
+  <p class="note">Ce site n’utilise ni cookie ni traceur. Google est une marque de Google LLC. Vantedge Legal Intelligence n’est pas affiliée à Google.</p>
+</footer>
+</body>
+</html>

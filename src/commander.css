@@ -1,0 +1,117 @@
+/* Page « Composer une étude » : réglages à gauche, couverture de l'étude à droite. */
+.commande { background: var(--papier); }
+.atelier { max-width: 1240px; margin: 0 auto; padding: calc(var(--entete) + 48px) var(--marge) 0; display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 0 clamp(40px, 6vw, 88px); align-items: start; }
+.commande h1 { font-size: clamp(2.3rem, 4vw, 3.6rem); }
+.atelier .sous-titre { margin-top: 18px; max-width: 31em; font-size: clamp(1.05rem, 1.4vw, 1.25rem); }
+.reglages > .avis { margin-top: 24px; }
+
+fieldset { margin: 40px 0 0; padding: 22px 0 0; border: 0; border-top: 1px solid var(--encre); min-width: 0; }
+fieldset:focus { outline: none; }
+legend { float: left; width: 100%; padding: 0; margin-bottom: 16px; }
+legend + * { clear: both; }
+legend h2 { font-size: 1.5rem; }
+textarea { width: 100%; padding: 10px 13px; font: 400 1rem/1.5 var(--texte); color: var(--encre); background: #fff; border: 1px solid var(--encre-2); resize: vertical; }
+input::placeholder { color: var(--encre-2); opacity: 1; }
+.paire { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 24px; align-items: end; margin-top: 18px; }
+.paire[hidden] { display: none; }
+legend + .paire { margin-top: 0; }
+.paire .tout, .paire .aide { grid-column: 1 / -1; }
+.paire .aide { margin-top: -6px; }
+.reglages .champ label, .ajout label { font-size: .9375rem; }
+.reglages .case { min-height: 48px; }
+.reglages input[type=checkbox], .reglages input[type=radio] { accent-color: var(--encre); }
+.aide { margin-top: 14px; font-size: .9375rem; line-height: 1.5; color: var(--encre-2); max-width: 40em; }
+.aide:empty { display: none; }
+.alerte { color: var(--bordeaux); font-weight: 700; }
+button.second { flex: none; font: 700 .9375rem/1.2 var(--texte); color: var(--encre); background: none; border: 1px solid var(--encre); padding: 0 18px; min-height: 48px; cursor: pointer; }
+button.second:hover { background: var(--encre); color: #fff; }
+button.texte { font: 700 .9375rem/1.2 var(--texte); color: var(--encre); background: none; border: 0; padding: 8px 0; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+
+/* Formules : un tarif en trois lignes */
+.formules label { display: grid; grid-template-columns: 22px 1fr auto; gap: 4px 14px; align-items: baseline; padding: 13px 0; border-bottom: 1px solid var(--haut-fond); cursor: pointer; }
+.formules label:first-child { padding-top: 0; }
+.formules input { width: 20px; height: 20px; margin: 0; align-self: start; margin-top: 3px; }
+.formules b { display: block; }
+.formules i { font-style: normal; font-size: .9375rem; }
+
+/* Crans : une barre graduée, comme l'échelle de la carte */
+.crans { display: flex; border: 1px solid var(--encre); }
+.crans label { flex: 1 1 auto; position: relative; cursor: pointer; text-align: center; }
+.crans label + label { border-left: 1px solid var(--encre); }
+.crans input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.crans span { display: block; padding: 13px 10px; font-size: .9375rem; line-height: 1.3; }
+.crans label:hover span { text-decoration: underline; text-underline-offset: .25em; }
+.crans input:checked + span { background: var(--encre); color: #fff; font-weight: 700; }
+.crans input:focus-visible + span { outline: 3px solid var(--bordeaux); outline-offset: 3px; position: relative; z-index: 1; }
+
+.ligne-aide { display: flex; justify-content: space-between; align-items: center; gap: 16px; font-size: .9375rem; color: var(--encre-2); }
+.coches { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; margin-top: 6px; border-top: 1px solid var(--haut-fond); }
+.coches label { display: flex; gap: 12px; align-items: center; min-height: 46px; padding: 8px 0; border-bottom: 1px solid var(--haut-fond); cursor: pointer; line-height: 1.3; overflow-wrap: anywhere; }
+.coches input { width: 20px; height: 20px; margin: 0; flex: none; }
+.ajout { margin-top: 18px; }
+.ajout label { display: block; margin-bottom: 6px; font-weight: 700; }
+.ajout > div { display: flex; gap: 8px; }
+.ajout input { min-width: 0; }
+.retenus { list-style: none; margin: 14px 0 0; padding: 0; }
+.retenus:empty { display: none; }
+.retenus li { display: flex; justify-content: space-between; align-items: center; gap: 16px; border-bottom: 1px solid var(--haut-fond); font: 560 1.125rem/1.3 var(--titre); overflow-wrap: anywhere; }
+.retenus button.texte { padding: 13px 0; font-weight: 400; }
+
+/* La couverture */
+.dossier { position: sticky; top: calc(var(--entete) + 24px); scroll-margin-top: calc(var(--entete) + 24px); }
+.couverture { position: relative; background: var(--encre); color: #fff; padding: 26px 28px 20px; box-shadow: inset 9px 0 0 #1D3460; padding-left: 37px; }
+.c-marque { font: 560 .875rem/1.2 var(--titre); color: var(--parchemin); padding-bottom: 12px; border-bottom: 1px solid var(--laiton); }
+.couverture h2 { font-size: 1.95rem; margin-top: 18px; }
+.c-domaine, .c-lieu { font: 460 1.125rem/1.35 var(--titre); color: var(--parchemin); overflow-wrap: anywhere; }
+.c-domaine { margin-top: 8px; }
+.couverture svg { display: block; width: 100%; height: 178px; margin: 12px 0 10px; overflow: visible; }
+.couverture path { fill: none; stroke: #C6A768; stroke-width: 1.2; vector-effect: non-scaling-stroke; transition: fill .3s; }
+.couverture .plein path { fill: rgb(198 167 104 / .28); }
+.couverture circle { fill: #fff; }
+.couverture text { font-family: var(--texte); font-weight: 700; font-size: .74px; fill: #fff; paint-order: stroke; stroke: var(--encre); stroke-width: .16px; }
+.couverture dl { margin: 0; font-size: .875rem; line-height: 1.4; }
+.couverture dl div { display: grid; grid-template-columns: 5.4rem 1fr; gap: 10px; padding: 6px 0; border-top: 1px solid rgb(255 255 255 / .22); }
+.couverture dt { color: var(--haut-fond); }
+.couverture dd { margin: 0; }
+.total { display: grid; grid-template-columns: 1fr auto; gap: 2px 18px; align-items: center; padding-top: 14px; }
+.prix-total { font: 600 1.5rem/1.2 var(--titre); }
+#detail-prix { grid-row: 2; font-size: .8125rem; line-height: 1.4; color: var(--encre-2); }
+.total .bouton { grid-column: 2; grid-row: 1 / 3; }
+
+/* Aperçu : le sommaire, et la double page ouverte */
+.intro { margin-top: 18px; max-width: 44em; }
+.apercu { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.1fr); gap: clamp(28px, 4vw, 60px); margin-top: 36px; align-items: center; }
+#parties { list-style: none; margin: 0; padding: 0; counter-reset: p; }
+#parties li { counter-increment: p; border-top: 1px solid var(--haut-fond); }
+#parties li:last-child { border-bottom: 1px solid var(--haut-fond); }
+#parties button { width: 100%; text-align: left; background: none; border: 0; color: var(--encre); font: 560 1.125rem/1.3 var(--titre); padding: 14px 0; cursor: pointer; }
+#parties button::before { content: counter(p) '. '; }
+#parties button:hover { text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+#parties button[aria-pressed=true] { font-weight: 760; text-decoration: none; }
+#parties p { display: none; padding: 0 0 16px; font-size: .9375rem; }
+#parties button[aria-pressed=true] + p { display: block; }
+.double { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--encre); border-width: 1px 1px 5px; }
+.double canvas { display: block; width: 100%; aspect-ratio: 480 / 656; }
+.double canvas:first-child { border-right: 1px solid var(--haut-fond); }
+.etapes.trois { grid-template-columns: repeat(3, 1fr); }
+#resume { overflow-wrap: anywhere; }
+
+@media (max-width: 1080px) and (min-width: 961px) { .atelier { grid-template-columns: minmax(0, 1fr) 340px; gap: 0 36px; } .coches { grid-template-columns: 1fr; } }
+@media (max-height: 860px) and (min-width: 961px) {
+  .dossier { top: calc(var(--entete) + 14px); }
+  .couverture { padding-top: 18px; padding-bottom: 12px; } .couverture h2 { margin-top: 12px; font-size: 1.7rem; }
+  .couverture svg { height: 118px; margin: 8px 0; } .couverture dl div { padding: 4px 0; }
+}
+@media (max-width: 960px) {
+  .atelier { grid-template-columns: minmax(0, 1fr); padding-top: calc(var(--entete) + 32px); }
+  .dossier { position: static; margin-top: 48px; width: 100%; max-width: 460px; }
+  .apercu { grid-template-columns: minmax(0, 1fr); }
+  .double { max-width: 460px; grid-template-columns: 1fr; } .double canvas:first-child { display: none; }
+  .etapes.trois { grid-template-columns: 1fr; row-gap: 28px; }
+}
+@media (max-width: 560px) {
+  .paire, .coches { grid-template-columns: minmax(0, 1fr); }
+  .crans { flex-wrap: wrap; } .crans label { flex: 1 1 50%; }
+  .crans label:nth-child(3) { border-left: 0; } .crans label:nth-child(n+3) { border-top: 1px solid var(--encre); }
+  .total { grid-template-columns: 1fr; } .total .bouton { grid-column: 1; grid-row: auto; margin-top: 10px; }
+}

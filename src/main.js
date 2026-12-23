@@ -1,27 +1,13 @@
 /**
  * Comportement de la page. La 3D est chargée à part, après l'affichage du texte.
  */
-import config from '../site.config.js';
+import { $, brancherFormulaire } from './commun.js';
 import { DOMAINES, lireThemes, niveauEnMots } from './donnees.js';
 import { VILLES } from './scene/france.js';
 
-const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
 const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let scene = null;
-
-/* ---------- Menu ---------- */
-const menu = $('#menu'), boutonMenu = $('.menu-bouton');
-const ouvrirMenu = (oui) => { menu.classList.toggle('ouvert', oui); boutonMenu.setAttribute('aria-expanded', oui); };
-boutonMenu.addEventListener('click', () => ouvrirMenu(!menu.classList.contains('ouvert')));
-menu.addEventListener('click', (e) => e.target.closest('a') && ouvrirMenu(false));
-addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.classList.contains('ouvert')) { ouvrirMenu(false); boutonMenu.focus(); } });
-
-/* ---------- Rendez-vous : lien externe, sinon case du formulaire ---------- */
-for (const lien of document.querySelectorAll('[data-rendez-vous]')) {
-  if (config.lienRendezVous) lien.href = config.lienRendezVous;
-  else lien.addEventListener('click', () => { $('#echange').checked = true; });
-}
 
 /* ---------- Démonstration ---------- */
 const choixDomaine = $('#demo-domaine'), choixVille = $('#demo-ville');
@@ -42,6 +28,8 @@ function afficherDemo() {
   const themes = lireThemes(d, v);
   $('#demo-table').innerHTML = themes.map((t) => `<tr class="${t.tendance}"><th scope="row">${t.nom}</th><td><span class="jauge" aria-hidden="true"><i style="width:${Math.round(t.valeur * 100)}%"></i></span>${niveauEnMots(t.valeur)}</td><td>${TENDANCES[t.tendance]}</td></tr>`).join('');
   $('#demo-resume').textContent = `${DOMAINES[d].nom}, ${v === 'france' ? 'toute la France' : nomVille(v)}. Le plus recherché\u00a0: ${themes[0].nom}. En hausse\u00a0: ${themes.find((t) => t.tendance === 'hausse').nom}.`;
+  // Le choix suit le visiteur jusqu'à la page de commande.
+  document.querySelectorAll('[data-commander]').forEach((l) => { l.href = `commander.html?formule=${l.dataset.commander}&domaine=${d}&${v === 'france' ? 'niveau=france' : `zones=${encodeURIComponent(nomVille(v))}`}`; });
   scene?.choisir(d, v);
 }
 choixDomaine.addEventListener('change', afficherDemo);
@@ -155,49 +143,4 @@ async function charger() {
 const lancer = () => ('requestIdleCallback' in window ? requestIdleCallback(charger, { timeout: 1200 }) : setTimeout(charger, 200));
 if (document.readyState === 'complete') lancer(); else addEventListener('load', lancer);
 
-/* ---------- Formulaire ---------- */
-const formulaire = $('#formulaire'), retour = $('#retour');
-$('#avis-envoi').hidden = !!config.envoiFormulaire;
-const MESSAGES = {
-  nom: 'Indiquez votre nom.', cabinet: 'Indiquez le nom de votre cabinet.',
-  email: 'Indiquez un e-mail valide, par exemple nom@cabinet.fr.',
-  domaine: 'Indiquez un domaine du droit.', ville: 'Indiquez une ville.',
-};
-function verifier(champ) {
-  const id = `erreur-${champ.id}`;
-  $(`#${id}`)?.remove();
-  const ok = champ.checkValidity() && champ.value.trim() !== '';
-  if (ok) { champ.removeAttribute('aria-invalid'); champ.removeAttribute('aria-describedby'); return true; }
-  champ.setAttribute('aria-invalid', 'true');
-  champ.setAttribute('aria-describedby', id);
-  champ.insertAdjacentHTML('afterend', `<p class="erreur" id="${id}">${MESSAGES[champ.name]}</p>`);
-  return false;
-}
-const champs = [...formulaire.querySelectorAll('input[required]')];
-champs.forEach((c) => c.addEventListener('input', () => c.hasAttribute('aria-invalid') && verifier(c)));
-formulaire.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  retour.textContent = '';
-  const fautifs = champs.filter((c) => !verifier(c));
-  if (fautifs.length) { fautifs[0].focus(); return; }
-  const donnees = Object.fromEntries(new FormData(formulaire));
-  if (donnees.site_web) return; // robot
-  delete donnees.site_web;
-  if (!config.envoiFormulaire) {
-    retour.textContent = 'Votre demande n’a pas été transmise : le formulaire n’est pas encore relié à un service d’envoi.';
-    return;
-  }
-  const bouton = formulaire.querySelector('[type=submit]');
-  bouton.disabled = true;
-  retour.textContent = 'Envoi en cours.';
-  try {
-    const r = await fetch(config.envoiFormulaire, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(donnees) });
-    if (!r.ok) throw new Error(r.status);
-    formulaire.reset();
-    retour.textContent = 'Votre demande est bien reçue. Nous vous répondons par e-mail.';
-  } catch {
-    retour.textContent = 'L’envoi n’a pas abouti. Vérifiez votre connexion, puis réessayez.';
-  } finally {
-    bouton.disabled = false;
-  }
-});
+brancherFormulaire();

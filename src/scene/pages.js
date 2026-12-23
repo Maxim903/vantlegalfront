@@ -4,7 +4,7 @@
  * L'essentiel du propos figure aussi en HTML, à côté du livre.
  */
 import { CONTOURS } from './france.js';
-import { COULEURS as C } from './palette.js';
+import { COULEURS as C } from './couleurs.js';
 import { niveauEnMots } from '../donnees.js';
 
 export const PW = 480, PH = 656; // format d'une page, en unités de dessin

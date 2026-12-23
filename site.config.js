@@ -16,6 +16,16 @@ export default {
   // Vide : le bouton mène au formulaire et y coche la demande d'échange.
   lienRendezVous: '',
 
+  // Prix de la page « Composer une étude », en euros HT. Exemple : 1200
+  // Tant qu'un prix nécessaire au calcul est null, la page affiche « Sur devis ».
+  tarifs: {
+    etude: null, // une zone, 12 mois de recherches
+    diagnostic: null, // les deux relevés, avant et après
+    suivi: null, // par trimestre
+    zoneSupplementaire: null, // par ville, département ou région en plus
+    anneeSupplementaire: null, // par tranche de 12 mois au-delà de la première
+  },
+
   // Textes affichés sur les pages
   textes: {
     EMAIL_CONTACT: '[E-MAIL DE CONTACT]',
@@ -25,6 +35,7 @@ export default {
     PRIX_SUIVI: 'Sur devis',
     DELAI_SYNTHESE: '[DÉLAI DE RÉPONSE]',
     DELAI_ETUDE: '[DÉLAI DE LIVRAISON]',
+    CONDITIONS_PAIEMENT: '[CONDITIONS DE PAIEMENT]',
     OUTILS_COLLECTE: '[SOURCES ET OUTILS UTILISÉS]',
     // Mentions légales et confidentialité
     RAISON_SOCIALE: '[RAISON SOCIALE]',

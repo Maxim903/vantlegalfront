@@ -33,8 +33,8 @@ export function tirage(texte) {
 }
 
 /** Six thèmes, leur niveau et leur tendance, du plus au moins recherché. */
-export function lireThemes(domaine, ville) {
-  const themes = DOMAINES[domaine].themes.map((nom, i) => ({
+export function lireThemes(domaine, ville, noms = DOMAINES[domaine].themes) {
+  const themes = noms.map((nom, i) => ({
     nom,
     valeur: 0.12 + 0.7 * tirage(`${domaine}/${ville}/${nom}`) + 0.18 * (1 - i / 5),
     tendance: 'stable',

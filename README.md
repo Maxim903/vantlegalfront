@@ -15,13 +15,24 @@ Site vitrine en français, avec une scène 3D liée au défilement (Three.js, Vi
 Il n'est **relié à aucun service d'envoi** tant que `envoiFormulaire` est vide : la page l'indique et rien n'est transmis.
 Une fois l'adresse renseignée, il envoie en POST un JSON : `nom`, `cabinet`, `email`, `domaine`, `ville`, `echange`.
 
+La page `commander.html` envoie en plus : `formule`, `domaine`, `themes`, `niveau`, `territoire`, `periode_debut`, `periode_fin`, `comparaison`, `lecture`, `appareils`, `site`, `question`, et selon la formule `changement`, `date_changement` ou `duree`.
+
+## Page de commande
+
+- Prix : bloc `tarifs` de `site.config.js`. Sans prix, la page affiche « Sur devis ».
+- Domaines, thèmes, villes, départements et régions : `src/catalogue.js`.
+- Une étude peut s'ouvrir préréglée : `commander.html?formule=etude&domaine=famille&zones=Nantes|Rennes&periode=24`.
+
 ## Organisation
 
 | Fichier | Rôle |
 |---|---|
 | `index.html` | Tous les textes de la page |
 | `src/style.css` | Couleurs, typographies, mise en page |
-| `src/main.js` | Menu, démonstration, rapport, formulaire, défilement |
+| `src/main.js` | Démonstration, rapport, défilement |
+| `commander.html`, `src/commander.*` | Page de vente : réglages de l'étude, prix, demande |
+| `src/catalogue.js` | Domaines, thèmes et territoires proposés à la vente |
+| `src/commun.js` | Menu, prise de rendez-vous, formulaire |
 | `src/donnees.js` | Données de démonstration, fictives |
 | `src/scene/scene.js` | Caméra, stations, étiquettes, boucle d'affichage |
 | `src/scene/terrain.js` | Relief, courbes de niveau, mer |
