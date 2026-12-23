@@ -1,16 +1,16 @@
 /**
- * Génère src/scene/france.js : le contour de la France métropolitaine
- * et la position des villes, dans le repère de la scène 3D.
+ * Génère src/scene/france.js : la France métropolitaine, les terres voisines,
+ * les frontières et la position des villes, dans le repère de la scène 3D.
  *
- * Source : Natural Earth 1:50m (domaine public), via le paquet world-atlas.
+ * Source : Natural Earth 1:10m (domaine public), via le paquet world-atlas.
  * Projection : Lambert 93, celle des cartes officielles françaises.
  * À relancer seulement pour ajouter une ville : npm run carte
  */
 import { writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { feature } from 'topojson-client';
+import { feature, merge, mesh } from 'topojson-client';
 
-const monde = createRequire(import.meta.url)('world-atlas/countries-50m.json');
+const monde = createRequire(import.meta.url)('world-atlas/countries-10m.json');
 
 // --- Lambert 93 (GRS80) ---
 const rad = Math.PI / 180;
@@ -28,12 +28,48 @@ function projeter([lon, lat]) {
   return [+(x / 1e5 + 0.35).toFixed(3), +(-y / 1e5).toFixed(3)];
 }
 
-const france = feature(monde, monde.objects.countries).features.find((f) => f.properties.name === 'France');
-const contours = france.geometry.coordinates
-  .map((p) => p[0])
-  .filter((c) => c[0][0] > -6 && c[0][0] < 10 && c[0][1] > 41) // métropole et Corse
-  .filter((c) => c.length > 20)
-  .map((c) => c.slice(0, -1).map(projeter));
+// Seuls les pays visibles autour de la France sont gardés.
+const VOISINS = ['France', 'Spain', 'Portugal', 'Andorra', 'Italy', 'Monaco', 'San Marino', 'Vatican', 'Switzerland', 'Liechtenstein',
+  'Germany', 'Luxembourg', 'Belgium', 'Netherlands', 'United Kingdom', 'Ireland', 'Isle of Man', 'Jersey', 'Guernsey', 'Austria', 'Slovenia', 'Croatia', 'Czechia'];
+const pays = monde.objects.countries.geometries.filter((g) => VOISINS.includes(g.properties.name));
+
+// Douglas-Peucker sur les arcs partagés : côtes et frontières restent jointives.
+function simplifier(pts, tol) {
+  if (pts.length < 3) return pts;
+  const [ax, az] = pts[0], [bx, bz] = pts.at(-1), l2 = (bx - ax) ** 2 + (bz - az) ** 2;
+  let pire = 0, k = 0;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [x, z] = pts[i];
+    const t = l2 ? Math.min(1, Math.max(0, ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / l2)) : 0;
+    const d = Math.hypot(x - ax - t * (bx - ax), z - az - t * (bz - az));
+    if (d > pire) { pire = d; k = i; }
+  }
+  if (pire < tol) return [pts[0], pts.at(-1)];
+  return [...simplifier(pts.slice(0, k + 1), tol).slice(0, -1), ...simplifier(pts.slice(k), tol)];
+}
+const utiles = new Set();
+const parcourir = (a) => (Array.isArray(a) ? a.forEach(parcourir) : utiles.add(a < 0 ? ~a : a));
+pays.forEach((g) => parcourir(g.arcs));
+const { scale, translate } = monde.transform;
+const arcsFrance = new Set();
+(function lire(a) { Array.isArray(a) ? a.forEach(lire) : arcsFrance.add(a < 0 ? ~a : a); })(pays.find((g) => g.properties.name === 'France').arcs);
+const arcs = monde.arcs.map((arc, i) => {
+  if (!utiles.has(i)) return [[0, 0], [0, 0]];
+  let x = 0, y = 0;
+  const pts = arc.map(([dx, dy]) => projeter([(x += dx) * scale[0] + translate[0], (y += dy) * scale[1] + translate[1]]));
+  return simplifier(pts, arcsFrance.has(i) ? 0.011 : 0.03);
+});
+const topo = { type: 'Topology', objects: monde.objects, arcs };
+const aire = (c) => Math.abs(c.reduce((s, [x, z], i) => { const [u, v] = c[(i + 1) % c.length]; return s + x * v - u * z; }, 0) / 2);
+const proche = (c, r) => c.some(([x, z]) => Math.hypot(x, z) < r);
+const collection = { type: 'GeometryCollection', geometries: pays };
+
+const france = feature(topo, pays.find((g) => g.properties.name === 'France'));
+const contours = france.geometry.coordinates.map((p) => p[0].slice(0, -1)).filter((c) => proche(c, 8) && aire(c) > 0.0015);
+const terres = merge(topo, pays).coordinates.map((p) => p[0].slice(0, -1)).filter((c) => proche(c, 13) && aire(c) > 0.004);
+// Frontières entre voisins, puis frontières et côtes hors de France.
+const lignes = mesh(topo, collection, (a, b) => a.properties.name !== 'France' && b.properties.name !== 'France')
+  .coordinates.filter((c) => proche(c, 13) && (c.length > 3 || Math.hypot(c[0][0] - c.at(-1)[0], c[0][1] - c.at(-1)[1]) > 0.1));
 
 const villes = {
   paris: ['Paris', 2.352, 48.857], lyon: ['Lyon', 4.835, 45.758], marseille: ['Marseille', 5.37, 43.297],
@@ -49,9 +85,13 @@ const sortie = Object.entries(villes).map(([id, [nom, lon, lat]]) => {
 
 writeFileSync(new URL('../src/scene/france.js', import.meta.url),
 `// Fichier généré par scripts/generer-carte.mjs — ne pas modifier à la main.
-// Contour : Natural Earth 1:50m (domaine public), projection Lambert 93. 1 unité = 100 km.
+// Tracés : Natural Earth 1:10m (domaine public), projection Lambert 93. 1 unité = 100 km.
 export const CONTOURS = ${JSON.stringify(contours)};
+/** Toutes les terres, voisins compris. */
+export const TERRES = ${JSON.stringify(terres)};
+/** Côtes et frontières des voisins. */
+export const LIGNES = ${JSON.stringify(lignes)};
 export const VILLES = ${JSON.stringify(sortie, null, 2)};
 `);
 const xs = contours.flat().map((p) => p[0]), zs = contours.flat().map((p) => p[1]);
-console.log(contours.map((c) => c.length), Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs));
+console.log(contours.map((c) => c.length), terres.length, lignes.length, Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs));

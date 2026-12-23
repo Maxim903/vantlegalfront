@@ -5,7 +5,7 @@ THREE.ColorManagement.enabled = false;
 
 /** Mêmes valeurs que les variables CSS de src/style.css. */
 export const COULEURS = {
-  large: '#F3F5F8', hautFond: '#C3CEDD', parchemin: '#EFE9DB', ardoise: '#7187A8',
-  marine: '#1D3460', encre: '#14203A', bordeaux: '#7E1B2F', laiton: '#A5854A', papier: '#FDFDFC',
+  large: '#E9EDF3', hautFond: '#B9C7DA', parchemin: '#F7F5EF', voisin: '#F1F3F6', ardoise: '#7187A8',
+  marine: '#1D3460', encre: '#14203A', falaise: '#A9ADB5', bordeaux: '#7E1B2F', laiton: '#A5854A', papier: '#FDFDFC',
 };
 export const couleur = (nom) => new THREE.Color(COULEURS[nom]);

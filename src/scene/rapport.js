@@ -138,7 +138,7 @@ export function creerRapport({ mobile }) {
   nuageGeo.setAttribute('hasard', new THREE.BufferAttribute(al, 1));
   const nuageU = {
     t: { value: 0 }, taille: { value: 1 }, pose: { value: new THREE.Matrix4() }, opacite: { value: 0 },
-    c1: { value: couleur('encre') }, c2: { value: couleur('laiton') }, c3: { value: couleur('bordeaux') },
+    c1: { value: couleur('encre') }, c2: { value: couleur('ardoise') }, c3: { value: couleur('bordeaux') },
   };
   const nuage = new THREE.Points(nuageGeo, new THREE.ShaderMaterial({
     uniforms: nuageU, transparent: true, depthWrite: false,
@@ -152,13 +152,13 @@ export function creerRapport({ mobile }) {
         vA = hasard;
         vec4 mv = modelViewMatrix * vec4(p, 1.0);
         gl_Position = projectionMatrix * mv;
-        gl_PointSize = taille * (0.6 + hasard * 0.7) / -mv.z;
+        gl_PointSize = taille * (0.45 + hasard * 0.35) / -mv.z;
       }`,
     fragmentShader: /* glsl */ `
       uniform vec3 c1, c2, c3; uniform float opacite; varying float vA;
       void main() {
         vec2 q = gl_PointCoord - 0.5; if (dot(q, q) > 0.25) discard;
-        gl_FragColor = vec4(vA > 0.94 ? c3 : vA > 0.5 ? c2 : c1, opacite);
+        gl_FragColor = vec4(vA > 0.97 ? c3 : vA > 0.5 ? c2 : c1, opacite);
       }`,
   }));
   nuage.frustumCulled = false;

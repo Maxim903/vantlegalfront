@@ -33,7 +33,7 @@ const PLAN = {
   etroit: {
     accueil: { cible: [0.25, 0, 0.1], az: -10, el: 52, cadre: [10.6, 9], decal: [0, 0.3], villes: 1 },
     ville: { cible: [LYON.x, 0.3, LYON.z], az: 10, el: 46, cadre: [4.1, 5], decal: [0, -0.19], villes: 0 },
-    hausse: { cible: null, az: 34, el: 30, cadre: [2.5, 4.6], decal: [0, -0.18], villes: 0 },
+    hausse: { cible: null, az: 34, el: 32, cadre: [2.7, 5.4], decal: [0, -0.17], villes: 0 },
     reponse: { cible: null, az: 14, el: 20, cadre: [3.6, 7], decal: [0, -0.21], villes: 0 },
     demo: { cible: null, az: -8, el: 48, cadre: [4.2, 5], decal: [0, 0], villes: 0 },
     rapport: { cible: [0.2, 2.6, 0.4], az: 0, el: 38, cadre: [3.4, 3.4], decal: [0, 0], villes: 0 },
@@ -64,7 +64,7 @@ export function creerScene({ toile, calque, reduit, qualiteFixe, zonesTexte }) {
   let voulu = { pos: 0, avance: NOMS.map(() => 0) }; // donné par le défilement
   let pos = 0, avance = NOMS.map(() => 0);           // valeurs amorties
   const demo = { domaine: 'travail', ville: LYON };
-  let double = 1, fige = reduit, visible = true, sale = true, temps = 0, imageId = 0, dernier = 0;
+  let double = 1, fige = reduit, visible = true, sale = true, temps = 0, age = 0, imageId = 0, dernier = 0;
 
   const villesH = VILLES.map(() => 0);
   const phases = VILLES.map((v) => tirage(v.id) * 6.28);
@@ -90,6 +90,8 @@ export function creerScene({ toile, calque, reduit, qualiteFixe, zonesTexte }) {
   const toutes = [...etVilles, ...etThemes, etCentre, etQuestion, etReponse, ...etSources];
 
   /* ---------- Cadrages ---------- */
+  // Largeur de la marge de texte, définie dans le CSS (--colonne).
+  const largeurMarge = () => calque.parentElement.querySelector('.gabarit').offsetWidth;
   function calculerStations() {
     const plan = PLAN[etroit ? 'etroit' : 'large'];
     const sujet = placerThemes(LYON)[0];
@@ -103,8 +105,8 @@ export function creerScene({ toile, calque, reduit, qualiteFixe, zonesTexte }) {
       if (nom === 'demo' && !demo.ville) Object.assign(s, { cadre: etroit ? [10.6, 11] : [11.4, 9.6], villes: 1 });
       // Largeur prise par la colonne de texte, puis part de l'écran laissée à la 3D.
       const marge = clamp(L * 0.044, 18, 72);
-      const texte = etroit ? 0 : (marge + (nom === 'accueil' ? Math.min(545, L * 0.4) : 440)) / L;
-      const place = etroit ? 0.94 : 0.97 - texte;
+      const texte = etroit ? 0 : (nom === 'accueil' ? marge + Math.min(545, L * 0.4) : largeurMarge()) / L;
+      const place = etroit ? 0.94 : 0.96 - texte;
       if (!etroit) s.decal = [texte / 2, s.decal[1]];
       s.place = place;
       s.dist = Math.max(s.cadre[1] / (2 * TAN), s.cadre[0] / (2 * TAN * camera.aspect * place));
@@ -119,8 +121,9 @@ export function creerScene({ toile, calque, reduit, qualiteFixe, zonesTexte }) {
     const droite = new THREE.Vector3(0, 1, 0).cross(vers).normalize();
     const demiH = s.dist * TAN;
     reponse.composer({
-      depart: new THREE.Vector3(sujet.x, 1.5, sujet.z), centre: s.cible, droite, haut: vers.clone().cross(droite),
-      demiLargeur: demiH * camera.aspect * s.place * (etroit ? 1 : 0.92), demiHauteur: demiH * (etroit ? 0.52 : 0.84), etroit,
+      depart: new THREE.Vector3(sujet.x, 0.85, sujet.z), centre: s.cible, droite, haut: vers.clone().cross(droite),
+      demiLargeur: demiH * camera.aspect * s.place * (etroit ? 1 : 0.92), demiHauteur: demiH * (etroit ? 0.52 : 0.84),
+      format: etroit ? 'etroit' : L * s.place < 700 ? 'moyen' : 'large',
     });
   }
 
@@ -142,8 +145,18 @@ export function creerScene({ toile, calque, reduit, qualiteFixe, zonesTexte }) {
   }
 
   /* ---------- Relief ---------- */
+  // À l'ouverture, la carte est plate ; les villes se lèvent depuis Paris.
+  const PARIS = ville('paris');
+  const lever = (x, z) => {
+    if (reduit) return 1;
+    const t = clamp((age - Math.hypot(x - PARIS.x, z - PARIS.z) * 0.16) / 1.5, 0, 1);
+    return 1 - (1 - t) ** 3 * Math.cos(t * 5); // dépasse un peu, puis se pose
+  };
+  const curseur = { x: 0, z: 0, force: 0, cible: 0, nx: 0, ny: 0, ax: 0, ay: 0 };
+
   function animerRelief(dt) {
     let bouge = false;
+    terrain.uniforms.uTemps.value = temps;
     // Part de la vue de France (1) ou de la vue d'une ville (0).
     const i = Math.min(Math.floor(pos), 4), f = smoothstep(pos - i, 0.1, 0.85);
     const france = lerp(stations[i].villes, stations[i + 1].villes, f);
@@ -155,11 +168,17 @@ export function creerScene({ toile, calque, reduit, qualiteFixe, zonesTexte }) {
       const niveau = enDemo ? lireVille(demo.domaine, v.id) : lireVille('accueil', v.id);
       const cible = 0.25 + 1.35 * niveau;
       if (Math.abs(cible - villesH[k]) > 0.002) { villesH[k] += (cible - villesH[k]) * amorti; bouge = true; }
-      const souffle = 1 + 0.09 * Math.sin(temps * 0.7 + phases[k]);
-      terrain.uniforms.uVilles.value[k].z = villesH[k] * souffle * france * aplati;
+      // Chaque ville suit son propre rythme : l'ordre des sommets change sans cesse.
+      const souffle = 1 + 0.2 * Math.sin(temps * 0.55 + phases[k]) + 0.1 * Math.sin(temps * 1.27 + phases[k] * 3);
+      terrain.uniforms.uVilles.value[k].z = villesH[k] * souffle * france * aplati * lever(v.x, v.z);
     });
 
     const lieu = enDemo ? demo.ville ?? LYON : LYON;
+    // Onde : elle part toutes les 6 secondes et s'éteint en s'éloignant.
+    const o = temps % 6, origine = france > 0.5 ? PARIS : lieu;
+    terrain.uniforms.uOnde.value.set(origine.x, origine.z, o * lerp(0.75, 1.7, france), reduit ? 0 : (enDemo || france > 0.5 ? 0.36 : 0.16) * smoothstep(o, 0, 0.6) * (1 - smoothstep(o, 3.6, 5.8)));
+    curseur.force += (curseur.cible - curseur.force) * (1 - Math.exp(-dt * 4));
+    terrain.uniforms.uCurseur.value.set(curseur.x, curseur.z, curseur.force * aplati);
     const themes = enDemo ? lireThemes(demo.domaine, demo.ville?.id ?? 'france') : RECIT;
     const places = placerThemes(lieu);
     emplacements.forEach((e, k) => {
@@ -179,14 +198,14 @@ export function creerScene({ toile, calque, reduit, qualiteFixe, zonesTexte }) {
       } else {
         let cible = 0.2 + 0.95 * e.valeur;
         // Le sujet qui monte : bas au départ, il s'élève avec le défilement.
-        if (!enDemo && e.hausse) cible = lerp(0.42, 1.65, smoothstep(pos + avance[2] * 0.9, 1.7, 2.8));
+        if (!enDemo && e.hausse) cible = lerp(0.35, 0.98, smoothstep(pos + avance[2] * 0.9, 1.7, 2.8)) - 0.1 * smoothstep(pos, 2.4, 3);
         if (Math.abs(cible - e.h) > 0.002) { e.h += (cible - e.h) * amorti; bouge = true; }
       }
-      const souffle = 1 + 0.05 * Math.sin(temps * 0.8 + k * 1.7);
+      const souffle = 1 + 0.11 * Math.sin(temps * 0.75 + k * 1.7) + 0.05 * Math.sin(temps * 1.6 + k * 2.9);
       terrain.uniforms.uThemes.value[k].z = e.h * souffle * (1 - france) * aplati;
       terrain.uniforms.uHausse.value[k] = e.hausse * (enDemo ? 1 : smoothstep(pos, 1.4, 2));
     });
-    terrain.uniforms.uVoile.value = 0.62 * smoothstep(pos, 4.35, 5);
+    terrain.voiler(0.7 * smoothstep(pos, 4.35, 5));
     return { bouge, france, lieu, enDemo };
   }
 
@@ -198,7 +217,11 @@ export function creerScene({ toile, calque, reduit, qualiteFixe, zonesTexte }) {
     cible.lerpVectors(a.cible, b.cible, f);
     const dist = Math.exp(lerp(Math.log(a.dist), Math.log(b.dist), f)); // zoom régulier
     const az = lerp(a.az, b.az, f) + (reduit ? 0 : 6 * (avance[1] * (pos < 2.5 ? 1 : 0) * (1 - clamp(pos - 1, 0, 1))));
-    camera.position.copy(cible).addScaledVector(versCamera(degToRad(az), degToRad(lerp(a.el, b.el, f))), dist);
+    // La caméra dérive lentement et suit un peu la souris.
+    const calme = 1 - smoothstep(pos, 4.2, 4.9);
+    const azVif = az + (2.2 * Math.sin(temps * 0.16) + curseur.ax * 5) * calme;
+    const elVif = lerp(a.el, b.el, f) + (1.2 * Math.sin(temps * 0.11) - curseur.ay * 3) * calme;
+    camera.position.copy(cible).addScaledVector(versCamera(degToRad(azVif), degToRad(elVif)), dist);
     camera.lookAt(cible);
     camera.setViewOffset(L, H, -lerp(a.decal[0], b.decal[0], f) * L, -lerp(a.decal[1], b.decal[1], f) * H, L, H);
     camera.updateMatrixWorld();
@@ -293,9 +316,13 @@ export function creerScene({ toile, calque, reduit, qualiteFixe, zonesTexte }) {
         return a + (voulu.avance[i] - a) * k;
       });
     }
-    if (!fige && pos < 4.9) { temps += dt; bouge = true; }
+    if (!reduit) age += dt;
+    if (!fige && pos < 4.9) { temps += dt; bouge = true; } else if (age < 4 && !reduit) bouge = true;
+    if (Math.abs(curseur.cible - curseur.force) > 0.002) bouge = true;
     if (!bouge) return; // rien n'a changé : on ne redessine pas
 
+    curseur.ax += (curseur.nx - curseur.ax) * (1 - Math.exp(-dt * 3));
+    curseur.ay += (curseur.ny - curseur.ay) * (1 - Math.exp(-dt * 3));
     const etat = animerRelief(dt);
     placerCamera();
     reponse.avancer(pos > 2.6 && pos < 3.45 ? progresReponse() : 0);
@@ -304,6 +331,20 @@ export function creerScene({ toile, calque, reduit, qualiteFixe, zonesTexte }) {
     rendu.render(scene, camera);
     if (etat.bouge || feuillette) sale = true;
     if (!fige) surveiller(ms);
+  }
+
+  /* ---------- Souris : le relief se soulève sous le curseur ---------- */
+  const rayon = new THREE.Raycaster(), solPlan = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.25), point = new THREE.Vector3();
+  if (!reduit) {
+    addEventListener('pointermove', (e) => {
+      if (fige || !visible || e.pointerType !== 'mouse') return;
+      curseur.nx = (e.clientX / L) * 2 - 1;
+      curseur.ny = 1 - (e.clientY / H) * 2;
+      const surTexte = zonesTexte().some((z) => e.clientX > z.l && e.clientX < z.r && e.clientY > z.t && e.clientY < z.b);
+      rayon.setFromCamera(new THREE.Vector2(curseur.nx, curseur.ny), camera);
+      if (!surTexte && rayon.ray.intersectPlane(solPlan, point)) { curseur.x = point.x; curseur.z = point.z; curseur.cible = 0.3; } else curseur.cible = 0;
+    }, { passive: true });
+    document.documentElement.addEventListener('pointerleave', () => { curseur.cible = curseur.nx = curseur.ny = 0; });
   }
 
   new ResizeObserver(redimensionner).observe(toile);
@@ -323,7 +364,7 @@ export function creerScene({ toile, calque, reduit, qualiteFixe, zonesTexte }) {
       sale = true;
     },
     tournerPage(n) { double = n; sale = true; },
-    figer(oui) { fige = oui; sale = true; },
+    figer(oui) { fige = oui; if (oui) curseur.cible = 0; sale = true; },
     voir(oui) { if (oui && !visible) sale = true; visible = oui; },
     infos: () => ({ pos, densite, ...rendu.info.render }),
   };
