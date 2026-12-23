@@ -253,7 +253,7 @@ function afficher() {
   a.set('periode', radio('periode'));
   if (radio('periode') === 'dates') { a.set('du', codeMois(p.debut)); a.set('au', codeMois(p.fin)); }
   if (!compare) a.set('comparer', 'non');
-  history.replaceState(null, '', `?${a}${location.hash}`);
+  try { history.replaceState(null, '', `?${a}${location.hash}`); } catch { /* page intégrée ailleurs : l'adresse reste telle quelle */ }
 }
 for (const s of ['[name=formule]', '[name=periode]', '#changement', '#date-changement', '#duree', '#debut', '#fin', '#lecture', '#comparaison', '#appareils']) {
   document.querySelectorAll(s).forEach((c) => c.addEventListener('change', afficher));
