@@ -136,11 +136,15 @@ function calculerPrix(formule, nbZones, duree) {
   const t = config.tarifs, annees = Math.max(0, Math.ceil(duree / 12) - 1), sup = Math.max(0, nbZones - 1);
   const connus = t[formule] != null && (!sup || t.zoneSupplementaire != null) && (!annees || t.anneeSupplementaire != null);
   if (!connus) return { total: 'Sur devis', detail: 'Prix et délai confirmés avant tout engagement.' };
-  const lignes = [`Base ${euros(t[formule])}`];
+  const lignes = [`Base ${euros(t[formule])}`], historique = annees * (t.anneeSupplementaire ?? 0);
   if (sup) lignes.push(`${sup} territoire${sup > 1 ? 's' : ''} en plus ${euros(sup * t.zoneSupplementaire)}`);
-  if (annees) lignes.push(`historique ${euros(annees * t.anneeSupplementaire)}`);
-  const somme = t[formule] + sup * (t.zoneSupplementaire ?? 0) + annees * (t.anneeSupplementaire ?? 0);
-  return { total: `${euros(somme)} HT`, detail: `${formule === 'suivi' ? 'Par trimestre. ' : ''}${lignes.join(', ')}. À confirmer par devis.` };
+  let somme = t[formule] + sup * (t.zoneSupplementaire ?? 0), avant = '', apres = '';
+  // Suivi : l'historique est relevé une fois, il ne se paie pas à chaque trimestre.
+  if (formule === 'suivi') {
+    avant = 'Par trimestre. ';
+    if (annees) apres = ` Historique ${euros(historique)}, une seule fois.`;
+  } else if (annees) { somme += historique; lignes.push(`historique ${euros(historique)}`); }
+  return { total: `${euros(somme)} HT`, detail: `${avant}${lignes.join(', ')}.${apres} À confirmer par devis.` };
 }
 
 /* ---------- Carte de la couverture ---------- */
@@ -284,6 +288,7 @@ brancherFormulaire({
   complement() {
     const d = decrire();
     return {
+      prix_affiche: `${$('#prix').textContent}. ${$('#detail-prix').textContent}`,
       formule: FORMULES[d.formule], domaine: d.domaine, themes: etude.themes.join(', '),
       niveau: d.niveau, territoire: d.lieu,
       periode_debut: codeMois(d.periode.debut), periode_fin: codeMois(d.periode.fin),

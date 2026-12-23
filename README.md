@@ -15,11 +15,11 @@ Site vitrine en français, avec une scène 3D liée au défilement (Three.js, Vi
 Il n'est **relié à aucun service d'envoi** tant que `envoiFormulaire` est vide : la page l'indique et rien n'est transmis.
 Une fois l'adresse renseignée, il envoie en POST un JSON : `nom`, `cabinet`, `email`, `domaine`, `ville`, `echange`.
 
-La page `commander.html` envoie en plus : `formule`, `domaine`, `themes`, `niveau`, `territoire`, `periode_debut`, `periode_fin`, `comparaison`, `lecture`, `appareils`, `site`, `question`, et selon la formule `changement`, `date_changement` ou `duree`.
+La page `commander.html` envoie en plus : `prix_affiche`, `formule`, `domaine`, `themes`, `niveau`, `territoire`, `periode_debut`, `periode_fin`, `comparaison`, `lecture`, `appareils`, `site`, `question`, et selon la formule `changement`, `date_changement` ou `duree`.
 
 ## Page de commande
 
-- Prix : bloc `tarifs` de `site.config.js`. Sans prix, la page affiche « Sur devis ».
+- Prix : bloc `tarifs` de `site.config.js`, repris aussi sur l'accueil. Un prix à `null` affiche « Sur devis ».
 - Domaines, thèmes, villes, départements et régions : `src/catalogue.js`.
 - Une étude peut s'ouvrir préréglée : `commander.html?formule=etude&domaine=famille&zones=Nantes|Rennes&periode=24`.
 

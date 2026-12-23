@@ -163,7 +163,8 @@ select, input:not([type=checkbox]) { width: 100%; min-height: 48px; padding: 10p
 .principale h3, .principale .prix { font: 560 clamp(1.7rem, 2.6vw, 2.3rem)/1.1 var(--titre); }
 .principale ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
 .principale .bouton { justify-self: start; margin-top: 8px; }
-.hesitation { margin-top: 34px; }
+.note-prix { margin-top: 20px; font-size: .9375rem; }
+.hesitation { margin-top: 28px; }
 .deux-colonnes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr); gap: 36px clamp(32px, 6vw, 88px); }
 .faq details { border-top: 1px solid var(--haut-fond); }
 .faq details:last-child { border-bottom: 1px solid var(--haut-fond); }

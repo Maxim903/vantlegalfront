@@ -4,6 +4,19 @@ import config from './site.config.js';
 
 const pages = ['index', 'commander', 'mentions-legales', 'confidentialite'];
 const titre = 'Vantedge Legal Intelligence';
+const { tarifs } = config;
+const euros = (n) => `${n.toLocaleString('fr-FR')}\u00a0€`;
+const prix = (n, suite = '') => (n == null ? 'Sur devis' : `Dès ${euros(n)} HT${suite}`);
+const supplements = [
+  tarifs.zoneSupplementaire != null && `territoire supplémentaire, ${euros(tarifs.zoneSupplementaire)}`,
+  tarifs.anneeSupplementaire != null && `12 mois d’historique en plus, ${euros(tarifs.anneeSupplementaire)}`,
+].filter(Boolean).join(' ; ');
+/** Textes calculés à partir des tarifs : l'accueil et la page de commande ne peuvent pas diverger. */
+const textes = {
+  ...config.textes,
+  PRIX_ETUDE: prix(tarifs.etude), PRIX_DIAGNOSTIC: prix(tarifs.diagnostic), PRIX_SUIVI: prix(tarifs.suivi, ' par trimestre'),
+  NOTE_PRIX: tarifs.etude == null ? 'Prix confirmés par devis.' : `Prix hors taxes, pour un territoire et 12 mois de recherches.${supplements && ` En option : ${supplements}.`}`,
+};
 const brut = (html) => html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 
 /** Remplit les textes {{...}}, et produit données structurées, canonical et sitemap. */
@@ -14,8 +27,8 @@ function site() {
       order: 'pre',
       handler(html, { path }) {
         html = html.replace(/\{\{(\w+)\}\}/g, (_, cle) => {
-          if (!(cle in config.textes)) throw new Error(`Texte inconnu dans site.config.js : ${cle}`);
-          return config.textes[cle];
+          if (!(cle in textes)) throw new Error(`Texte inconnu dans site.config.js : ${cle}`);
+          return textes[cle];
         });
         // Espaces insécables devant la ponctuation haute, comme le veut l'usage français.
         html = html.replace(/>([^<]+)</g, (_, t) => `>${t.replace(/ ([:;?!»])/g, '\u00a0$1').replace(/« /g, '«\u00a0')}<`);
