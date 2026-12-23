@@ -8,7 +8,8 @@ export default {
   // Active l'adresse canonique, l'aperçu sur les réseaux, sitemap.xml et robots.txt.
   url: '',
 
-  // Adresse du service qui reçoit le formulaire (envoi en JSON, méthode POST).
+  // Adresse du service qui reçoit les formulaires et vous les transmet par e-mail
+  // (envoi en JSON, méthode POST). Exemple Formspree : 'https://formspree.io/f/abcdwxyz'
   // Vide : le formulaire l'indique et ne transmet rien.
   envoiFormulaire: '',
 

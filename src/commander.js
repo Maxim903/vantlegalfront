@@ -288,6 +288,7 @@ brancherFormulaire({
   complement() {
     const d = decrire();
     return {
+      _subject: `Demande de devis : ${d.domaine}, ${d.lieu}`, // objet de l'e-mail reçu
       prix_affiche: `${$('#prix').textContent}. ${$('#detail-prix').textContent}`,
       formule: FORMULES[d.formule], domaine: d.domaine, themes: etude.themes.join(', '),
       niveau: d.niveau, territoire: d.lieu,
@@ -296,6 +297,7 @@ brancherFormulaire({
       site: $('#site').value.trim(), question: $('#question').value.trim(),
       ...(d.formule === 'diagnostic' && { changement: $('#changement').value, date_changement: $('#date-changement').value }),
       ...(d.formule === 'suivi' && { duree: `${$('#duree').value} trimestres` }),
+      lien_etude: location.href.split('#')[0],
     };
   },
 });

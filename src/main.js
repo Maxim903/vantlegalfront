@@ -143,4 +143,5 @@ async function charger() {
 const lancer = () => ('requestIdleCallback' in window ? requestIdleCallback(charger, { timeout: 1200 }) : setTimeout(charger, 200));
 if (document.readyState === 'complete') lancer(); else addEventListener('load', lancer);
 
-brancherFormulaire();
+// « _subject » donne son objet à l'e-mail reçu.
+brancherFormulaire({ complement: (d) => ({ _subject: `Synthèse gratuite : ${d.domaine}, ${d.ville}` }) });

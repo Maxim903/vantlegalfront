@@ -13,9 +13,18 @@ Site vitrine en français, avec une scène 3D liée au défilement (Three.js, Vi
 ## Formulaire
 
 Il n'est **relié à aucun service d'envoi** tant que `envoiFormulaire` est vide : la page l'indique et rien n'est transmis.
-Une fois l'adresse renseignée, il envoie en POST un JSON : `nom`, `cabinet`, `email`, `domaine`, `ville`, `echange`.
+Pour recevoir les demandes par e-mail avec Formspree :
 
-La page `commander.html` envoie en plus : `prix_affiche`, `formule`, `domaine`, `themes`, `niveau`, `territoire`, `periode_debut`, `periode_fin`, `comparaison`, `lecture`, `appareils`, `site`, `question`, et selon la formule `changement`, `date_changement` ou `duree`.
+1. Créer un compte et un formulaire, avec l'adresse e-mail qui doit recevoir les demandes.
+2. Copier l'adresse du formulaire (`https://formspree.io/f/...`) dans `envoiFormulaire`.
+3. Compléter `DESTINATAIRES` : le prestataire doit figurer dans la politique de confidentialité.
+4. Publier, puis envoyer une vraie demande d'essai depuis l'accueil et depuis la page de commande.
+
+Tout autre service qui accepte du JSON en POST convient aussi.
+
+Une fois l'adresse renseignée, il envoie en POST un JSON : `nom`, `cabinet`, `email`, `domaine`, `ville`, `echange`, `_subject` (objet de l'e-mail).
+
+La page `commander.html` envoie en plus : `prix_affiche`, `formule`, `domaine`, `themes`, `niveau`, `territoire`, `periode_debut`, `periode_fin`, `comparaison`, `lecture`, `appareils`, `site`, `question`, et selon la formule `changement`, `date_changement` ou `duree`. `lien_etude` rouvre les réglages choisis.
 
 ## Page de commande
 

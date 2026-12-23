@@ -19,6 +19,9 @@ for (const lien of document.querySelectorAll('[data-rendez-vous]')) {
 }
 
 /* ---------- Formulaire ---------- */
+const adresse = config.textes.EMAIL_CONTACT;
+const secours = adresse.includes('@') ? ` Vous pouvez aussi écrire à ${adresse}.` : '';
+
 /**
  * avant : contrôle supplémentaire, renvoie false pour bloquer l'envoi.
  * complement : données ajoutées à celles du formulaire.
@@ -52,7 +55,7 @@ export function brancherFormulaire({ avant = () => true, complement = () => ({})
     const donnees = Object.fromEntries(new FormData(formulaire));
     if (donnees.site_web) return; // robot
     delete donnees.site_web;
-    Object.assign(donnees, complement());
+    Object.assign(donnees, complement(donnees));
     if (!config.envoiFormulaire) {
       retour.textContent = 'Votre demande n’a pas été transmise : le formulaire n’est pas encore relié à un service d’envoi.';
       return;
@@ -66,7 +69,7 @@ export function brancherFormulaire({ avant = () => true, complement = () => ({})
       formulaire.reset();
       retour.textContent = 'Votre demande est bien reçue. Nous vous répondons par e-mail.';
     } catch {
-      retour.textContent = 'L’envoi n’a pas abouti. Vérifiez votre connexion, puis réessayez.';
+      retour.textContent = 'L’envoi n’a pas abouti. Vérifiez votre connexion, puis réessayez.' + secours;
     } finally {
       bouton.disabled = false;
     }
