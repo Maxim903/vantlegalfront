@@ -4,7 +4,7 @@
  */
 import config from '../site.config.js';
 import { $, brancherFormulaire } from './commun.js';
-import { DEPARTEMENTS, DOMAINES, REGIONS, VILLES, placer } from './catalogue.js';
+import { DEPARTEMENTS, DOMAINES, REGIONS, REPERES, VILLES, placer } from './catalogue.js';
 import { lireThemes } from './donnees.js';
 import { CONTOURS } from './scene/france.js';
 import { DOUBLES, PH, PW } from './scene/pages.js';
@@ -235,6 +235,9 @@ function afficher() {
   $('#aide-periode').textContent = !p.juste ? 'Le début doit précéder la fin.' : `${d.dates}, soit ${p.duree} mois.${compare ? ` Comparaison à partir de ${nomMois(p.debut + 12)}.` : ''}`;
   $('#aide-periode').classList.toggle('alerte', !p.juste);
 
+  const r = REPERES[$('#choix-domaine').value];
+  $('#reperes-domaine').hidden = !r;
+  if (r) $('#reperes-domaine').textContent = `Dans ce domaine, un particulier choisit son avocat d’abord sur ${r.criteres[0]}, puis ${r.criteres[1]} et ${r.criteres[2]}. ${r.specialise}\u00a0% cherchaient un avocat spécialisé ou ayant un domaine principal. Enquête Viavoice pour le CNB, 2026${r.indicatif ? ', tendance indicative sur un petit nombre de réponses' : ''}.`;
   $('#c-domaine').textContent = d.domaine;
   $('#c-lieu').textContent = d.lieu || 'Territoire à choisir';
   $('#r-formule').textContent = FORMULES[d.formule] + precision(d.formule);

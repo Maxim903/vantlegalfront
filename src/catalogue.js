@@ -20,6 +20,24 @@ export const DOMAINES = {
   numerique: { nom: 'Propriété intellectuelle et numérique', themes: ['Dépôt de marque', 'Contrefaçon', 'Droit d’auteur', 'Données personnelles', 'Diffamation en ligne', 'Droit à l’image', 'Avis en ligne', 'Contrat informatique'] },
 };
 
+/**
+ * Enquête Viavoice pour le Conseil national des barreaux, juin 2026 (pages 12, 25 et 33).
+ * criteres : les trois premiers du choix final ; specialise : part cherchant un avocat spécialisé
+ * ou ayant un domaine principal ; indicatif : base faible signalée par l'institut.
+ * Les domaines sans équivalent dans l'enquête n'y figurent pas.
+ */
+export const REPERES = {
+  famille: { criteres: ['l’expertise', 'l’écoute', 'la clarté des explications'], specialise: 70 },
+  penal: { criteres: ['l’expertise', 'la clarté des explications', 'la confiance'], specialise: 59 },
+  immobilier: { criteres: ['l’expertise', 'l’écoute', 'la clarté des explications'], specialise: 66 },
+  travail: { criteres: ['l’expertise', 'la confiance', 'l’écoute'], specialise: 83 },
+  dommage: { criteres: ['l’expertise', 'la clarté des explications', 'la stratégie proposée'], specialise: 65 },
+  affaires: { criteres: ['l’expertise', 'l’écoute', 'la confiance'], specialise: 59, indicatif: true },
+  fiscal: { criteres: ['l’expertise', 'l’écoute', 'l’honnêteté'], specialise: 71, indicatif: true },
+  etrangers: { criteres: ['l’expertise', 'l’écoute', 'la confiance'], specialise: 79, indicatif: true },
+  public: { criteres: ['l’expertise', 'l’écoute', 'la confiance'], specialise: 79, indicatif: true },
+};
+
 /** Villes suggérées : [longitude, latitude]. Toute autre commune peut être saisie. */
 export const VILLES = {
   Paris: [2.352, 48.857], Marseille: [5.37, 43.297], Lyon: [4.835, 45.758], Toulouse: [1.444, 43.605], Nice: [7.262, 43.71],

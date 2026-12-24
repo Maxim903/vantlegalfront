@@ -151,6 +151,14 @@ select, input:not([type=checkbox]) { width: 100%; min-height: 48px; padding: 10p
 .limites { margin-top: 72px; padding-top: 28px; border-top: 1px solid var(--encre); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr); gap: 28px clamp(32px, 6vw, 88px); }
 .limites h3 { font-size: 1.6rem; }
 .limites ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 16px; max-width: 42rem; }
+/* Repères : le constat à gauche, l'apport de l'étude à droite */
+.intro { margin-top: 18px; max-width: 44em; }
+.reperes { width: 100%; margin-top: 40px; border-collapse: collapse; }
+.reperes th { text-align: left; padding: 0 32px 10px 0; font-weight: 700; border-bottom: 1px solid var(--encre); }
+.reperes td { width: 50%; padding: 18px 32px 18px 0; vertical-align: baseline; border-bottom: 1px solid var(--haut-fond); }
+.reperes b { font: 600 1.75rem/1.1 var(--titre); margin-right: 8px; white-space: nowrap; }
+.reperes + .limites { margin-top: 56px; border-top: 0; padding-top: 0; }
+.source { margin-top: 32px; max-width: 62em; font-size: .875rem; color: var(--encre-2); }
 /* Offres : un tarif, ligne par ligne */
 .offres { margin-top: 44px; border-bottom: 1px solid var(--encre); }
 .offre { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr) 8rem; gap: 10px clamp(32px, 6vw, 88px); align-items: baseline; padding: 28px 0; border-top: 1px solid var(--encre); }
@@ -256,6 +264,12 @@ input[aria-invalid=true] { box-shadow: 0 0 0 3px #F0A9BF; }
   .fenetre { height: 58vh; height: 58svh; }
   .scene.libre { padding-bottom: 90px; }
 }
+@media (max-width: 640px) {
+  .reperes thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .reperes, .reperes tbody, .reperes tr, .reperes td, .reperes td:first-child { display: block; width: auto; }
+  .reperes tr { padding: 18px 0; border-top: 1px solid var(--haut-fond); }
+  .reperes td { padding: 0; border: 0; } .reperes td + td { margin-top: 10px; padding-left: 14px; border-left: 3px solid var(--encre); }
+}
 @media (max-width: 480px) {
   .etapes { grid-template-columns: 1fr; row-gap: 28px; }
   form { grid-template-columns: 1fr; } form > * { grid-column: 1 !important; min-width: 0; }
@@ -280,3 +294,7 @@ input[aria-invalid=true] { box-shadow: 0 0 0 3px #F0A9BF; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
 @media print { .decor, .commandes { display: none; } .entete { position: static; } .scene { min-height: 0 !important; } .ecran { position: static; height: auto; } }
+/* Petits téléphones : le texte d'accueil ne doit pas se mêler au relief */
+@media (max-width: 480px) { .ouverture .lien-action { padding: 6px 9px; margin-top: 4px; background: var(--papier); font-size: .9375rem; } }
+@media (max-width: 480px) and (max-height: 700px) { .pour-qui { display: none; } .actions { margin-top: 14px; } }
+@media (max-width: 380px) { .bouton.petit, .menu-bouton { font-size: .8125rem; padding: 11px 9px; white-space: nowrap; } }
